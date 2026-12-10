@@ -211,6 +211,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12.16'
+          # CIO-M02/B: native package cache only; all requirements already checked out.
+          cache: pip
+          cache-dependency-path: |
+            .github/ci/host-constraints.txt
+            .github/workflows/ux-checks.yml
+            .host/ComfyUI/requirements.txt
+            .host/ComfyUI/custom_nodes/SourceFirstGallery/requirements.txt
+            .host/ComfyUI/custom_nodes/SourceFirstLayerForge/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.5'
