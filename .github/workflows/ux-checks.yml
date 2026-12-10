@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.5'
       - name: Check browser test module syntax before host setup
         run: |
           for file in tests/browser/*.mjs; do node --check "$file"; done
@@ -97,13 +97,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      # Temporary CIO dependency discovery; remove diagnostic reports before final acceptance.
+          python-version: '3.12.16'
+      # Temporary comparison evidence; remove redundant diagnostics before final acceptance.
       - name: Record Python discovery inputs
         run: |
           python -m pip --version
+          python -c 'import pip; assert pip.__version__ == "26.3", pip.__version__'
           python -m pip list --format=json
-      - run: python -m pip install --report "$RUNNER_TEMP/cio-pip-unit.json" pytest pytest-asyncio pillow
+      - run: python -m pip install --constraint .github/ci/python-constraints.txt --index-url https://pypi.org/simple --report "$RUNNER_TEMP/cio-pip-unit.json" pytest pytest-asyncio pillow
       - name: Record Python discovery results
         run: |
           python - <<'PY'
@@ -123,6 +124,20 @@ jobs:
           PY
           python -m pip list --format=json
           python -m pip check
+          python - <<'PY'
+          import json, re, subprocess, sys
+          from pathlib import Path
+          def canonical(name):
+              return re.sub(r"[-_.]+", "-", name).lower()
+          expected = {}
+          for line in Path(".github/ci/python-constraints.txt").read_text(encoding="utf-8").splitlines():
+              if line and not line.startswith("#"):
+                  name, version = line.split("==", 1)
+                  expected[canonical(name)] = version
+          packages = json.loads(subprocess.check_output([sys.executable, "-m", "pip", "list", "--format=json"], text=True))
+          actual = {canonical(p["name"]): p["version"] for p in packages if canonical(p["name"]) != "pip"}
+          assert actual == expected, {"missing_or_changed": {k:v for k,v in expected.items() if actual.get(k) != v}, "unexpected": {k:v for k,v in actual.items() if expected.get(k) != v}}
+          PY
       - run: python -m pytest
   browser:
     needs: scope
@@ -140,10 +155,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.5'
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.os == 'windows-latest' && '3.12.10' || '3.12.16' }}
       - name: Check browser test module syntax before host setup
         run: |
           for file in tests/browser/*.mjs; do node --check "$file"; done
@@ -195,24 +210,25 @@ jobs:
           path: .host/ComfyUI/custom_nodes/SourceFirstLayerForge
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.23.5'
       - name: Check browser test module syntax before host setup
         run: |
           for file in tests/browser/*.mjs; do node --check "$file"; done
           node --experimental-default-type=module --input-type=module -e 'await import("./tests/browser/nmr-rendering-contract.mjs")'
-      # Temporary CIO dependency discovery; do not time this as the controlled baseline.
+      # Temporary comparison evidence; keep equivalent checks across all measured conditions.
       - name: Record host Python discovery inputs
         run: |
           python -m pip --version
+          python -c 'import pip; assert pip.__version__ == "26.3", pip.__version__'
           python -m pip list --format=json
       - name: Install CPU host dependencies
         run: |
-          python -m pip install --report "$RUNNER_TEMP/cio-pip-cpu.json" torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install --report "$RUNNER_TEMP/cio-pip-host.json" -r .host/ComfyUI/requirements.txt
-          python -m pip install --report "$RUNNER_TEMP/cio-pip-external.json" -r .host/ComfyUI/custom_nodes/SourceFirstGallery/requirements.txt -r .host/ComfyUI/custom_nodes/SourceFirstLayerForge/requirements.txt
+          python -m pip install --constraint .github/ci/host-constraints.txt --report "$RUNNER_TEMP/cio-pip-cpu.json" torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --constraint .github/ci/host-constraints.txt --index-url https://pypi.org/simple --report "$RUNNER_TEMP/cio-pip-host.json" -r .host/ComfyUI/requirements.txt
+          python -m pip install --constraint .github/ci/host-constraints.txt --index-url https://pypi.org/simple --report "$RUNNER_TEMP/cio-pip-external.json" -r .host/ComfyUI/custom_nodes/SourceFirstGallery/requirements.txt -r .host/ComfyUI/custom_nodes/SourceFirstLayerForge/requirements.txt
       - name: Record host Python discovery results
         run: |
           python - <<'PY'
@@ -232,6 +248,20 @@ jobs:
           PY
           python -m pip list --format=json
           python -m pip check
+          python - <<'PY'
+          import json, re, subprocess, sys
+          from pathlib import Path
+          def canonical(name):
+              return re.sub(r"[-_.]+", "-", name).lower()
+          expected = {}
+          for line in Path(".github/ci/host-constraints.txt").read_text(encoding="utf-8").splitlines():
+              if line and not line.startswith("#"):
+                  name, version = line.split("==", 1)
+                  expected[canonical(name)] = version
+          packages = json.loads(subprocess.check_output([sys.executable, "-m", "pip", "list", "--format=json"], text=True))
+          actual = {canonical(p["name"]): p["version"] for p in packages if canonical(p["name"]) != "pip"}
+          assert actual == expected, {"missing_or_changed": {k:v for k,v in expected.items() if actual.get(k) != v}, "unexpected": {k:v for k,v in actual.items() if expected.get(k) != v}}
+          PY
           python -c 'import torch, torchvision; print(torch.__version__, torchvision.__version__, torch.version.cuda); assert torch.version.cuda is None and torch.version.hip is None'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium

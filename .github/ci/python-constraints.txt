@@ -1,0 +1,15 @@
+# CI-only unit-test constraints for Python 3.12 x64 on Linux.
+# Generated from pip installation reports and final inventory: run 48555754148.
+# Upstream requirements remain authoritative; these constrain versions only.
+# Source phase and wheel evidence are in that run's logs; CPU phase uses the
+# explicit PyTorch CPU index, remaining phases use PyPI. No extra index.
+# Refresh by rerunning uncached discovery on the exact new inputs, reviewing
+# dependency/source differences and regenerating from successful reports.
+iniconfig==2.3.1
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+pygments==2.21.0
+pytest==9.2.0
+pytest-asyncio==1.5.0
+typing-extensions==4.16.0
