@@ -98,7 +98,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pytest pytest-asyncio pillow
+      # Temporary CIO dependency discovery; remove diagnostic reports before final acceptance.
+      - name: Record Python discovery inputs
+        run: |
+          python -m pip --version
+          python -m pip list --format=json
+      - run: python -m pip install --report "$RUNNER_TEMP/cio-pip-unit.json" pytest pytest-asyncio pillow
+      - name: Record Python discovery results
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          for report in sorted(Path(os.environ["RUNNER_TEMP"]).glob("cio-pip-*.json")):
+              data = json.loads(report.read_text(encoding="utf-8"))
+              assert data["version"] == "1"
+              for item in data["install"]:
+                  info = item["download_info"]
+                  url = urlsplit(info["url"])
+                  print(json.dumps({"phase": report.stem, "name": item["metadata"]["name"],
+                                    "version": item["metadata"]["version"],
+                                    "source": [url.scheme, url.hostname, url.path],
+                                    "hashes": info.get("archive_info", {}).get("hashes", {})}, sort_keys=True))
+          PY
+          python -m pip list --format=json
+          python -m pip check
       - run: python -m pytest
   browser:
     needs: scope
@@ -179,11 +203,36 @@ jobs:
         run: |
           for file in tests/browser/*.mjs; do node --check "$file"; done
           node --experimental-default-type=module --input-type=module -e 'await import("./tests/browser/nmr-rendering-contract.mjs")'
+      # Temporary CIO dependency discovery; do not time this as the controlled baseline.
+      - name: Record host Python discovery inputs
+        run: |
+          python -m pip --version
+          python -m pip list --format=json
       - name: Install CPU host dependencies
         run: |
-          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -r .host/ComfyUI/requirements.txt
-          python -m pip install -r .host/ComfyUI/custom_nodes/SourceFirstGallery/requirements.txt -r .host/ComfyUI/custom_nodes/SourceFirstLayerForge/requirements.txt
+          python -m pip install --report "$RUNNER_TEMP/cio-pip-cpu.json" torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --report "$RUNNER_TEMP/cio-pip-host.json" -r .host/ComfyUI/requirements.txt
+          python -m pip install --report "$RUNNER_TEMP/cio-pip-external.json" -r .host/ComfyUI/custom_nodes/SourceFirstGallery/requirements.txt -r .host/ComfyUI/custom_nodes/SourceFirstLayerForge/requirements.txt
+      - name: Record host Python discovery results
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          for report in sorted(Path(os.environ["RUNNER_TEMP"]).glob("cio-pip-*.json")):
+              data = json.loads(report.read_text(encoding="utf-8"))
+              assert data["version"] == "1"
+              for item in data["install"]:
+                  info = item["download_info"]
+                  url = urlsplit(info["url"])
+                  print(json.dumps({"phase": report.stem, "name": item["metadata"]["name"],
+                                    "version": item["metadata"]["version"],
+                                    "source": [url.scheme, url.hostname, url.path],
+                                    "hashes": info.get("archive_info", {}).get("hashes", {})}, sort_keys=True))
+          PY
+          python -m pip list --format=json
+          python -m pip check
+          python -c 'import torch, torchvision; print(torch.__version__, torchvision.__version__, torch.version.cuda); assert torch.version.cuda is None and torch.version.hip is None'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - name: Install exact frontend release (no implicit fallback)
