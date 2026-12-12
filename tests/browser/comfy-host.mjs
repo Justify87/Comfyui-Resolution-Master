@@ -191,19 +191,21 @@ try {
         const light=await waitPaint(dark.wanted);
         assert.notDeepEqual(light.actual,dark.actual);
 
+        // Content changes first; the native host applies measured widget bounds
+        // on its next layout pass. Synchronize on that contract, not a delay.
+        const waitWorkspaceLayout=async(expected)=>page.waitForFunction(({id,expected})=>{
+            const c=window.app.graph.getNodeById(id)?.resolutionMaster;
+            const root=c?.workspaceSurface?.root;
+            if(!root?.isConnected)return false;
+            if(expected!==null&&(root.dataset.compact!==String(expected)||c.isCompactWorkspace()!==expected))return false;
+            const bounds=root.getBoundingClientRect(),size=c.getWorkspaceSize(),zoom=window.app.canvas.ds.scale;
+            return size[1]===root.querySelector(".rm-content").offsetHeight&&
+                Math.abs(bounds.width-size[0]*zoom)<1.5&&Math.abs(bounds.height-size[1]*zoom)<1.5;
+        },{id:nodeId,expected},{timeout:3000});
         const toggleView=async()=>{
             const expected=await surface.getAttribute("data-compact")==="false";
             await surface.locator('[data-control="compactToggleBtn"]').click();
-            // The product measures content after rendering; the host then
-            // applies the new DOM-widget bounds. Wait for both, not elapsed time.
-            await page.waitForFunction(({id,expected})=>{
-                const c=window.app.graph.getNodeById(id)?.resolutionMaster;
-                const root=c?.workspaceSurface?.root;
-                if(!root?.isConnected||root.dataset.compact!==String(expected))return false;
-                const bounds=root.getBoundingClientRect(),size=c.getWorkspaceSize(),zoom=window.app.canvas.ds.scale;
-                return c.isCompactWorkspace()===expected&&size[1]===root.querySelector(".rm-content").offsetHeight&&
-                    Math.abs(bounds.width-size[0]*zoom)<1.5&&Math.abs(bounds.height-size[1]*zoom)<1.5;
-            },{id:nodeId,expected},{timeout:300});
+            await waitWorkspaceLayout(expected);
         };
         const control=key=>surface.locator('[data-control="'+key+'"]');
         const renderer=mode?"vue":"classic";
@@ -274,12 +276,15 @@ try {
             const less=disclosure("Less "+name+" formats");
             assert.equal(await less.getAttribute("aria-expanded"),"true");
             assert.equal(await surface.locator(".rm-format-extra:visible").count(),1);
+            await waitWorkspaceLayout(null);
             await assertWorkspaceFit(surface,"additional "+name+" formats");
             const after=await square.boundingBox();
             assert.ok(["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<=1),"Square moved on disclosure");
             assert.deepEqual((await inspect()).dims,dims);
             await less.press("Enter");
             assert.equal(await surface.locator(".rm-format-extra:visible").count(),0);
+            await waitWorkspaceLayout(null);
+            await assertWorkspaceFit(surface,"collapsed "+name+" formats");
         }
         const compactGeometry=await upperGeometry();
         const compact=await inspect();
