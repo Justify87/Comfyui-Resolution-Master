@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 
 mock.module(new URL("../../js/node/workspace_view.js",import.meta.url),{
-    namedExports:{createWorkspaceView:()=>({render(){},cancelGesture(){}})}
+    namedExports:{createWorkspaceView:()=>({render(){},cancelGesture(){},clearPreview(){}})}
 });
 mock.module(new URL("../../js/drawing/canvas_theme.js",import.meta.url),{
     namedExports:{subscribeNativeTheme:()=>()=>{}}

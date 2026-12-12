@@ -14,7 +14,9 @@ test("complete aspect catalogue and common nominal preset catalogue are independ
         const ratio=parseRatio(text);
         assert.ok(FORMAT_PRESETS.some(s=>Math.abs(parseRatio(s)-1/ratio)<1e-9));
     }
-    assert.equal(Object.values(presetCategories).reduce((n,g)=>n+Object.keys(g).length,0),16);
+    const sizes=Object.values(presetCategories).flatMap(Object.values);
+    assert.equal(sizes.length,54);
+    assert.ok(sizes.every(({width,height})=>Number.isSafeInteger(width)&&width>0&&Number.isSafeInteger(height)&&height>0));
     assert.deepEqual(presetCategories["Display & Video"]["8K UHD"],{width:7680,height:4320});
     assert.deepEqual(presetCategories["Social Media"]["Instagram Portrait"],{width:1080,height:1350});
 });
