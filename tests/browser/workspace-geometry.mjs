@@ -108,6 +108,20 @@ export async function assertWorkspaceFit(surface,label){
         if(plot.getClientRects().length){
             if(Math.abs(plot.offsetWidth-plot.offsetHeight)>1||Math.abs(plane.clientWidth-plane.clientHeight)>1)issues.push("Visualization must be square");
         }
+        const tabs=root.querySelector(".rm-tabs");
+        if(tabs?.getClientRects().length){
+            const items=[...tabs.querySelectorAll('[role="tab"]')],listStyle=getComputedStyle(tabs);
+            if(listStyle.display!=="flex"||listStyle.justifyContent!=="flex-start"||parseFloat(listStyle.borderBottomWidth)!==1)issues.push("Tabs must share a left-aligned baseline");
+            if(items.length!==3||items.filter(el=>el.getAttribute("aria-selected")==="true").length!==1)issues.push("Expected exactly one selected tab");
+            for(const item of items){
+                const style=getComputedStyle(item),selected=item.getAttribute("aria-selected")==="true";
+                if(style.backgroundColor!=="rgba(0, 0, 0, 0)"||parseFloat(style.borderRadius)!==0||parseFloat(style.borderTopWidth)!==0||parseFloat(style.borderLeftWidth)!==0||parseFloat(style.borderRightWidth)!==0||style.boxShadow!=="none")issues.push("Tab retains action-button styling");
+                if(parseFloat(style.borderBottomWidth)!==2||(selected?style.borderBottomColor!==style.color:style.borderBottomColor!=="rgba(0, 0, 0, 0)"))issues.push("Incorrect tab underline");
+                const range=document.createRange();range.selectNodeContents(item);
+                const textWidth=range.getBoundingClientRect().width,scale=item.getBoundingClientRect().width/item.offsetWidth;
+                if(Math.abs(item.offsetWidth-textWidth/scale-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))>2)issues.push("Tab width must follow its label");
+            }
+        }
         for(const group of root.querySelectorAll(".rm-format-row")){
             const buttons=[...group.querySelectorAll("button")];
             if(!group.getClientRects().length)continue;
