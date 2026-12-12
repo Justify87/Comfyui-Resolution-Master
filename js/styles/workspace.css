@@ -221,3 +221,5 @@
 [data-resolution-master-workspace] .rm-automation-final .rm-automation-number {border:1px solid var(--rm-border);border-radius:var(--rm-radius);padding:3px 6px;}
 [data-resolution-master-workspace] .rm-automation-final>span {color:var(--rm-muted);}
 [data-resolution-master-workspace] .rm-automation-status {display:flex;align-items:center;justify-content:space-between;gap:var(--rm-small-gap);font-size:.85em;color:var(--rm-muted);}
+
+[data-resolution-master-workspace] .rm-fit-group {flex:0 1 36%;min-width:0;max-width:36%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:transparent;box-shadow:none;font-size:.9em;}

@@ -65,7 +65,7 @@ const tpl=id=>[
     '<div class="rm-automation-flow">',
     '<div class="rm-automation-row"><span aria-hidden="true">▧</span><div class="rm-automation-label">Input image <span data-value="source"></span></div><div class="rm-automation-number"><strong data-value="input-pair"></strong><small data-value="input-mp"></small></div></div>',
     '<span class="rm-automation-arrow" aria-hidden="true">↓</span>',
-    '<div class="rm-automation-row" data-stage="fit"><label class="rm-automation-label"><input type="checkbox" data-control="autoFitCheckbox"><span>Fit to preset<small data-value="fit-name"></small></span></label><div class="rm-automation-number"><strong data-value="fit-pair"></strong><small data-value="fit-mp"></small></div></div>',
+    '<div class="rm-automation-row" data-stage="fit"><label class="rm-automation-label"><input type="checkbox" data-control="autoFitCheckbox"><span>Fit to preset<small data-value="fit-name"></small></span></label>',btn("fitGroupDropdown","","class=\"rm-select rm-fit-group\" aria-haspopup=\"dialog\""),'<div class="rm-automation-number"><strong data-value="fit-pair"></strong><small data-value="fit-mp"></small></div></div>',
     '<span class="rm-automation-arrow" aria-hidden="true">↓</span>',
     '<div class="rm-automation-row" data-stage="scale"><div class="rm-automation-label"><label><input type="checkbox" data-control="autoResizeCheckbox"><span>Apply scale</span></label>',btn("ruleScaleBtn"),'</div><div class="rm-automation-final"><span aria-hidden="true">→</span><div class="rm-automation-number"><small>New base</small><strong data-value="final-pair"></strong><small data-value="final-mp"></small></div></div></div>',
     '</div><div class="rm-automation-status"><span data-value="runHint"></span>',btn("detectedInfo","Use image size"),'</div></section>',
@@ -271,6 +271,11 @@ export function createWorkspaceView(controller,root){
         pairText("input",raw?[raw.width,raw.height]:null);
         pairText("fit",trace?.fit);
         pairText("final",trace?.final);
+        const fitGroup=p.autoFitPresetGroup;
+        set("fitGroupDropdown",fitGroup??"All presets");
+        control("fitGroupDropdown").title=fitGroup==null?"Search all visible presets":"Search only "+fitGroup;
+        control("fitGroupDropdown").setAttribute("aria-label","Fit preset category: "+(fitGroup??"All presets"));
+        control("fitGroupDropdown").disabled=blocked()||!p.autoFitOnChange;
         set("fit-name",!p.autoFitOnChange?"Skipped":previewResult?.skipped?.includes("Detect")?"Input blocked":previewResult?.skipped?.includes("Fit")?"No compatible preset":trace?.preset_name?trace.preset_name+(trace.preset_flipped?" · swapped":""):previewRequest?"Calculating…":"—");
         for(const [stage,on] of [["fit",p.autoFitOnChange],["scale",p.autoResizeOnChange]])root.querySelector("[data-stage="+stage+"]").dataset.enabled=String(on);
         root.querySelector(".rm-automation-final").dataset.ready=String(Boolean(trace));

@@ -21,6 +21,7 @@ export const DEFAULT_NODE_PROPERTIES = {
     autoDetectHeight: 0,
     autoDetectPresetsJSON: "[]",
     autoFitOnChange: false,
+    autoFitPresetGroup: null,
     autoResizeOnChange: false,
     selectedPresetGroup: "",
     selectedPreset: null,

@@ -213,6 +213,26 @@ export const interactionMethods = {
         this.requestCanvasUpdate(true);
     },
 
+    showFitGroupSelector(e) {
+        const p=this.node.properties;
+        if(!p.autoFitOnChange||this.hasLinkedParameter?.())return;
+        const groups=Object.entries(this.getAllPresets()).filter(([,entries])=>Object.values(entries).some(preset=>!preset.isHidden)).map(([group])=>group);
+        const items=[{text:"All presets",key:JSON.stringify(null)},...groups.map(group=>({text:group,key:JSON.stringify(group)}))];
+        this.searchableDropdown.show(items,{event:e,title:"Fit preset category",callback:key=>{
+            const group=JSON.parse(key);
+            if(group!==null&&!groups.includes(group))return;
+            if(p.autoFitPresetGroup===group)return;
+            const change=()=>{
+                if(!this.imageInFlight?.())this.cancelBackendCalculation?.();
+                p.autoFitPresetGroup=group;
+                this.syncBackendFallbackWidgets();
+                this.requestCanvasUpdate(true);
+                return true;
+            };
+            return this.withWorkspaceChange?this.withWorkspaceChange(change):change();
+        }});
+    },
+
     showPresetSelector(e) {
         const p=this.node.properties,items=[{text:"Fit to closest preset",key:"fit",group:"Actions"}];
         for(const [group,presets] of Object.entries(this.getAllPresets())){
