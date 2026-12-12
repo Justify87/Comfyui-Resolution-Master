@@ -111,6 +111,7 @@ export function workspaceFeedback(controller,width,height,state){
     ].filter(Boolean))].join("\n");
     return {host,steps,short,source:sourceLabel,canUse,runReason,details,
         runSummary:differs?"Base "+width+" × "+height+" → "+runSize:"",
-        contextShort:failures[0]||(context===runSize?host.label:context),
+        presetNote:selection?.adjusted?adjustment:"",
+        contextShort:failures[0]||(context===runSize||selection?.adjusted&&context===adjustment?host.label:context),
         warning:!!(failures.length||host.needsNormalization)};
 }

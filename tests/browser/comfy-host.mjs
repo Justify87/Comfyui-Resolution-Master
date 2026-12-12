@@ -254,6 +254,13 @@ try {
         assert.equal(s.customCount,1);
         assert.ok(["baseMPSlider","presetDropdown","autoDetectToggle","scaleShortcut","ratioBtn"].every(key=>s.controlKeys.includes(key)));
         assert.ok(!s.controlKeys.includes("tab_resolution"));
+        const upperGeometry=()=>surface.evaluate(root=>{
+            const base=root.getBoundingClientRect(),scale=base.width/root.offsetWidth;
+            return [...root.querySelectorAll(".rm-toolbar,.rm-plot,[data-frame],.rm-formats,.rm-format-row")].filter(el=>el.getClientRects().length).map(el=>{
+                const r=el.getBoundingClientRect();return [(r.x-base.x)/scale,(r.y-base.y)/scale,r.width/scale,r.height/scale];
+            });
+        });
+        const compactGeometry=await upperGeometry();
         const compact=await inspect();
         await toggleView();
         await surface.getByRole("tab",{name:"Size",exact:true}).focus();
@@ -261,6 +268,9 @@ try {
         const expanded=await inspect();
         assert.ok(expanded.workspace[1]>compact.workspace[1]&&expanded.bounds[3]>compact.bounds[3]);
         assert.deepEqual(expanded.stableControls,compact.stableControls);
+        const expandedGeometry=await upperGeometry();
+        assert.equal(expandedGeometry.length,compactGeometry.length);
+        for(const [i,box] of expandedGeometry.entries())assert.ok(box.every((value,j)=>Math.abs(value-compactGeometry[i][j])<=1),"Common workspace geometry changed: "+JSON.stringify({compactGeometry,expandedGeometry}));
         assert.deepEqual(expanded.dims,compact.dims);
         assert.ok(expanded.image&&expanded.model&&expanded.downstream);
         await checkMetricActions();
@@ -887,7 +897,7 @@ try {
                 await control("compactToggleBtn").click();
                 await control("stepsBtn").filter({hasText:/Fit.*Scale/}).waitFor();
                 await queueLatent(coreFirst,[80,48],"frontend",[88,56],undefined,{id:modelId});
-                await control("workspaceStatusBtn").filter({hasText:/Run size 80 × 48 · 16 px grid/}).waitFor();
+                await surface.locator('[data-value="runSummary"]').filter({hasText:/Run size 80 × 48 · 16 px grid/}).waitFor();
                 assert.equal(await control("widthValueArea").textContent(),"88");
                 await surface.screenshot({path:"regression-artifacts/host/workspace-rules-run.png",animations:"disabled"});
                 await assertWorkspaceFit(surface,"active steps and different native size");

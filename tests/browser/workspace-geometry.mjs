@@ -102,6 +102,13 @@ export async function assertWorkspaceFit(surface,label){
         const content=root.querySelector(".rm-content"),box=root.getBoundingClientRect();
         const controls=[...root.querySelectorAll("[data-control]")].filter(el=>el.getClientRects().length);
         const issues=[];
+        for(const group of root.querySelectorAll(".rm-format-row")){
+            const buttons=[...group.querySelectorAll("button")];
+            if(!group.getClientRects().length)continue;
+            const rows=new Map();
+            for(const button of buttons){const y=Math.round(button.offsetTop);rows.set(y,(rows.get(y)||0)+1);}
+            if(buttons.length!==12||rows.size!==2||[...rows.values()].some(count=>count!==6))issues.push("Expected two rows of six formats");
+        }
         for(const [index,el] of controls.entries()){
             const key=el.dataset.control,b=el.getBoundingClientRect();
             if(b.left<box.left-1||b.right>box.right+1||b.top<box.top-1||b.bottom>box.bottom+1)issues.push(key+" outside widget");

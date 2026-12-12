@@ -38,7 +38,7 @@ const tpl=id=>[
     '<section class="rm-panel" data-panel="resolution" id="'+id+'-panel-resolution" aria-labelledby="'+id+'-resolution">',
     '<div class="rm-size-row"><label class="rm-field">Size preset',btn("presetDropdown","",'class="rm-select"'),'</label>',
     btn("autoFitBtn","Fit to preset"),'<label class="rm-field">Base MP target',btn("baseMPValueArea"),'</label></div>',
-    '<div class="rm-quick">',...quick.map(n=>btn("baseMP_"+n,n+" MP")),'</div>',
+    '<span class="rm-preset-note" data-value="presetNote" hidden></span><div class="rm-quick">',...quick.map(n=>btn("baseMP_"+n,n+" MP")),'</div>',
     range("baseMPSlider"),'<div class="rm-ticks"><span>0.1 MP</span><span data-value="rangeHint"></span><span>30 MP</span></div>',
     '<div class="rm-auto-heading"><span data-value="projection"></span>',btn("managePresetsBtn","Manage presets"),'</div></section>',
     '<section class="rm-panel" data-panel="scaling" role="tabpanel" id="'+id+'-panel-scaling" aria-labelledby="'+id+'-scaling">',
@@ -214,6 +214,8 @@ export function createWorkspaceView(controller,root){
         show(values.get("runSummary"),!!feedback.runSummary);
         control("autoDetectToggle").title=status.source.onEnable?"Use current image on enable":controller.tooltips?.autoDetectToggle??"Follow image";
         set("source",feedback.source);
+        set("presetNote",feedback.presetNote||"");
+        show(values.get("presetNote"),!!feedback.presetNote);
         show(control("detectedInfo"),feedback.canUse);
         control("runStepsBtn").disabled=Boolean(feedback.runReason);
         set("runHint",feedback.runReason||"Start from the original image size each time.");
@@ -331,7 +333,7 @@ export function createWorkspaceView(controller,root){
         set("workspaceStatusBtn",feedback.contextShort+"  ›");
         const statusButton=control("workspaceStatusBtn");
         statusButton.title=feedback.details;
-        statusButton.setAttribute("aria-label","Workspace status details: "+feedback.short);
+        statusButton.setAttribute("aria-label","Workspace status details: "+feedback.contextShort);
         statusButton.dataset.warning=String(feedback.warning);
         show(statusButton.parentElement,!manual&&!!feedback.contextShort);
     }

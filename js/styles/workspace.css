@@ -183,3 +183,6 @@
 [data-resolution-master-workspace] .rm-rule button,
 [data-resolution-master-workspace] .rm-scale-controls button {white-space:normal;overflow-wrap:anywhere;}
 [data-resolution-master-workspace] .rm-manual [data-control="backBtn"] {margin-right:auto;}
+
+[data-resolution-master-workspace] .rm-preset-note {color:var(--rm-muted);font-size:.9em;}
+[data-resolution-master-workspace] .rm-metric-action[aria-pressed=true] {box-shadow:none;}
