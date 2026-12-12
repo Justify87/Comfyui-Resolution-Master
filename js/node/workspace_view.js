@@ -298,7 +298,7 @@ export function createWorkspaceView(controller,root){
             control(key).setAttribute("aria-label",LABELS[key]+" · "+control(key).textContent+unit);
         }
         const selection=controller.getSelectedPreset?.();
-        set("presetDropdown",selection?selection.name+(selection.adjusted?" · adjusted":""):"Choose preset");
+        set("presetDropdown",selection?selection.name:"Choose preset");
         control("presetDropdown").title=selection?selection.group+" / "+selection.name+" · nominal "+selection.width+"×"+selection.height+
             (selection.adjusted?" · actual "+width+"×"+height:""):"Choose a size preset";
         values.get("ratio").title="Target "+ratioLabel(state.ratio)+" · actual "+ratioLabel(state.actualRatio);

@@ -113,5 +113,5 @@ export function workspaceFeedback(controller,width,height,state){
         runSummary:differs?"Base "+width+" × "+height+" → "+runSize:"",
         presetNote:selection?.adjusted?adjustment:"",
         contextShort:failures[0]||(context===runSize||selection?.adjusted&&context===adjustment?host.label:context),
-        warning:!!(failures.length||host.needsNormalization)};
+        warning:!!failures.length};
 }

@@ -314,7 +314,11 @@ try {
             await control("presetDropdown").filter({hasText:longName}).waitFor();
             assert.deepEqual((await inspect()).dims,[1024,664]);
             await capture("560-adjusted-preset");
-            assert.equal(await surface.locator(".rm-content").evaluate(el=>el.offsetHeight),beforePresetHeight,"Long preset must not resize Compact");
+            const presetNote=surface.locator('[data-value="presetNote"]');
+            await presetNote.filter({hasText:"Preset adjusted to 8 px grid"}).waitFor();
+            const noteSpace=await presetNote.evaluate(el=>el.offsetHeight+parseFloat(getComputedStyle(el.parentElement).rowGap));
+            const adjustedHeight=await surface.locator(".rm-content").evaluate(el=>el.offsetHeight);
+            assert.ok(Math.abs(adjustedHeight-beforePresetHeight-noteSpace)<=1,"Only the contextual adjustment note may increase Compact height");
             assert.ok((await control("presetDropdown").getAttribute("aria-description")).includes(longName));
             await control("heightValueArea").click();
             assert.equal(await draft.inputValue(),"665");

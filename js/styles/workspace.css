@@ -130,7 +130,6 @@
 [data-resolution-master-workspace] .rm-format-heading,
 [data-resolution-master-workspace] .rm-auto-heading {display:flex;align-items:center;gap:var(--rm-gap);}
 [data-resolution-master-workspace] .rm-format-heading>strong {margin-right:auto;}
-[data-resolution-master-workspace] .rm-format-heading>span {margin-left:auto;color:var(--rm-muted);}
 [data-resolution-master-workspace] .rm-format-row {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--rm-small-gap);align-items:center;}
 [data-resolution-master-workspace] .rm-format-row button {padding:2px 0;}
 [data-resolution-master-workspace] .rm-format-group {display:grid;gap:var(--rm-small-gap);}
