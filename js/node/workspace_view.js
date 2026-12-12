@@ -42,7 +42,7 @@ const formatSection=id=>'<section class="rm-formats" aria-label="Aspect ratio pr
 const defaultPlot={x:0,y:0,w:340,h:340};
 const tpl=id=>[
     '<div class="rm-upper"><div class="rm-toolbar">',
-    btn("compactToggleBtn"),btn("autoDetectToggle",'<span class="rm-toggle-track" aria-hidden="true"></span><span>Follow image</span>'),btn("presetDropdown","",'class="rm-select" aria-haspopup="dialog"'),btn("headerLatValueArea"),btn("menuBtn","⋮"),'</div>',
+    btn("compactToggleBtn"),btn("autoDetectToggle",'<span class="rm-toggle-track" aria-hidden="true"></span><span>Follow Input Image</span>'),btn("presetDropdown","",'class="rm-select" aria-haspopup="dialog"'),btn("headerLatValueArea"),btn("menuBtn","⋮"),'</div>',
     '<div class="rm-plot" title="Drag handles; hold Shift to snap to a preset. Arrow keys also adjust a focused handle."><div class="rm-frame" role="group" aria-label="Aspect ratio editor"><div data-frame aria-hidden="true"></div>',
     ...handles.map(([key,axis,side])=>'<div data-handle="'+key+'" tabindex="0" role="slider" aria-label="Adjust aspect ratio, '+side+' handle" aria-valuemin="0.03125" aria-valuemax="32"></div>'),
     '<div class="rm-center"><div class="rm-center-row"><button type="button" class="rm-ratio-label" data-control="ratioBtn" data-value="ratio"></button>',btn("swapBtn",icon("swap"),'class="rm-metric-action"'),btn("aspectLockBtn",icon("unlock"),'class="rm-metric-action"'),'</div>',
@@ -241,7 +241,7 @@ export function createWorkspaceView(controller,root){
         const status=feedback.host;
         set("runSummary",feedback.runSummary||"");
         show(values.get("runSummary"),!!feedback.runSummary);
-        control("autoDetectToggle").title=status.source.onEnable?"Use current image on enable":controller.tooltips?.autoDetectToggle??"Follow image";
+        control("autoDetectToggle").title=status.source.onEnable?"Use current image on enable":controller.tooltips?.autoDetectToggle??"Follow Input Image";
         set("source",feedback.source);
         set("presetNote",feedback.presetNote||"");
         show(values.get("presetNote"),!!feedback.presetNote);

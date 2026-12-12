@@ -12,7 +12,7 @@ export const LABELS=Object.freeze({
     aspectLockBtn:"Lock aspect ratio",swapBtn:"Swap dimensions",
     upscaleRadio:"Factor",resolutionRadio:"16:9 equivalent",megapixelsRadio:"Scale to MP",
     scaleSlider:"Scale factor",megapixelsSlider:"Output megapixels",resolutionDropdown:"Output preset (16:9 equivalent)",scaleValueArea:"Edit scale factor",resolutionValueArea:"Calculate from factor",megapixelsValueArea:"Edit output megapixels",
-    autoDetectToggle:"Follow image",detectedInfo:"Use image size",
+    autoDetectToggle:"Follow Input Image",detectedInfo:"Use image size",
     autoFitCheckbox:"Fit to preset",autoResizeBtn:"Apply to base",autoResizeCheckbox:"Apply scale"
 });
 export const LOCK_BUTTONS=Object.freeze({widthLockBtn:"width",heightLockBtn:"height",aspectLockBtn:"ratio",megapixelLockBtn:"mp"});

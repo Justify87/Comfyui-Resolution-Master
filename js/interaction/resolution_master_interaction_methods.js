@@ -67,7 +67,7 @@ export const interactionMethods = {
             "Keep one value with its lock. Another lock replaces it. Use the menu to freeze both dimensions. Unlock or unfreeze to edit again. Escape cancels a dialog. Use graph Undo after an edit.",
             "Connect MODEL in Auto to resolve the grid at execution. Connect width, height and latent to matching consumers. Check status for the run size.",
             "For a downstream scaler, connect rescale_factor and set Factor to /2 for half size. To double the base itself, choose 2× and Apply to base. Applying that factor again downstream would quadruple the original.",
-            "Connect input_image and enable Follow image. Fit runs before Scale on new images. Use image size restores raw sizing through the grid. Toggle following off and on to refresh a replaced file with the same name."
+            "Connect input_image and enable Follow Input Image. Fit runs before Scale on new images. Use image size restores raw sizing through the grid. Toggle following off and on to refresh a replaced file with the same name."
         ].join("\n\n"));
     },
     closeHelpDialog(){
