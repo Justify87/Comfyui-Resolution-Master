@@ -85,7 +85,7 @@ export async function assertScalingMethodGeometry(group){
         return {labels,width:box.width/scale};
     });
     const {labels,width}=geometry;
-    assert.equal(labels.length,3);
+    assert.equal(labels.length,2);
     const near=(a,b)=>Math.abs(a-b)<=1;
     assert.ok(near(labels[0].left,0),"Scaling methods must start at the left edge: "+JSON.stringify(geometry));
     for(let i=0;i<labels.length;i++){

@@ -137,7 +137,6 @@ export const interactionMethods = {
         const props = this.node.properties;
         const radioMap = {
             upscaleRadio: 'manual',
-            resolutionRadio: 'resolution',
             megapixelsRadio: 'megapixels'
         };
         if (!this.imageInFlight?.()&&props.rescaleMode !== radioMap[radioName]) this.cancelBackendCalculation?.();
@@ -269,36 +268,7 @@ export const interactionMethods = {
     },
 
     showDropdownMenu(dropdownName, e) {
-        const props = this.node.properties;
-        let items, callback, title, propertyKey;
-
-        if (dropdownName === 'presetDropdown') {
-            this.showPresetSelector(e);
-            return;
-        } else if (dropdownName === 'resolutionDropdown') {
-            items = this.resolutions;
-            title = 'Output preset (16:9 equivalent)';
-            propertyKey = 'dropdown_resolution_expanded';
-            callback = (value) => {
-                const resolutionValue = value.trim();
-                if (!/^\d+\s*p?$/i.test(resolutionValue)||!(parseInt(resolutionValue,10)>=1&&parseInt(resolutionValue,10)<=32768))
-                    return this.formatFailure("Enter an equivalent height from 1 to 32768 px");
-                this.commitScalingSetting('targetResolution', Number(resolutionValue.replace(/p$/i,"")));
-            };
-        }
-
-        if (items?.length && propertyKey) {
-            this.searchableDropdown.show(items, {
-                event: e,
-                callback,
-                title,
-                allowCustomValues: dropdownName === 'resolutionDropdown',
-                initialExpanded: props[propertyKey] || false,
-                onExpandedChange: (isExpanded) => {
-                    props[propertyKey] = isExpanded;
-                }
-            });
-        }
+        if (dropdownName === "presetDropdown") this.showPresetSelector(e);
     },
 
     handleManagePresets() {

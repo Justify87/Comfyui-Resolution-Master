@@ -77,7 +77,7 @@ try {
         const c=node.resolutionMaster;
         if(!c.isCompactWorkspace())throw new Error("New nodes must start in Compact mode");
         c.setDimensions(1024,768);
-        node.properties.rescaleMode="resolution";
+        node.properties.rescaleMode="megapixels";
         c.updateRescaleValue();c.syncBackendFallbackWidgets();
         const source=lg.createNode("LoadImage");
         const sink=lg.createNode("EmptyLatentImage");
@@ -382,14 +382,14 @@ try {
             await control("backBtn").click();
             await control("scaleShortcut").waitFor();
             await control("scaleShortcut").press("Enter");
-            await control("resolutionDropdown").waitFor();
+            await control("upscaleRadio").waitFor();
             await control("upscaleRadio").click();
             await edit(control("scaleValueArea"),"2");
             await control("widthLockBtn").click();
             const scalePanel=surface.locator('[data-panel="scaling"]');
-            await scalePanel.locator('[data-value="nextBase"]').filter({hasText:/1200\s*×\s*1600/}).waitFor();
-            assert.match(await scalePanel.locator('[data-value="outputResolution"]').innerText(),/2400\s*×\s*1600/);
-            assert.match(await scalePanel.locator('[data-value="nextEstimate"]').innerText(),/2400\s*×\s*3200/);
+            await scalePanel.locator('[data-value="candidate"]').filter({hasText:/1200\s*×\s*1600/}).waitFor();
+            assert.equal(await scalePanel.locator('[data-value="scaled-width"]').innerText(),"2400");
+            assert.equal(await scalePanel.locator('[data-value="scaled-height"]').innerText(),"1600");
             await capture("scale-keep-width");
             await control("autoResizeBtn").click();
             await control("heightValueArea").filter({hasText:"1600"}).waitFor();
@@ -1278,7 +1278,6 @@ try {
     });
     const osrRoot=page.locator('[data-osr-fixture="true"]').filter({visible:true});
     const osrControl=key=>osrRoot.locator('[data-control="'+key+'"]');
-    const osrDropdown=page.locator(".resolution-master-searchable-dropdown").filter({visible:true});
     const osrState=()=>page.evaluate(id=>{
         const c=window.app.graph.getNodeById(id).resolutionMaster,p=c.node.properties;
         return {base:[c.widthWidget.value,c.heightWidget.value],estimate:c.calculateScalingPreview(),factor:c.rescaleValueWidget.value,
@@ -1295,15 +1294,6 @@ try {
         await osrWaitBase(width,height);
     };
     const osrEdit=(key,value)=>edit(osrControl(key),value);
-    const osrSelect=async(key,value,custom=false)=>{
-        await osrControl(key).click();
-        await osrDropdown.waitFor({state:"visible"});
-        const search=osrDropdown.locator("input");
-        await search.fill(String(value));
-        if(custom)await osrDropdown.getByRole("button",{name:"Use Custom Value",exact:true}).click();
-        else await osrDropdown.getByText(String(value),{exact:true}).click();
-        await osrDropdown.waitFor({state:"hidden"});
-    };
     try{
         await osrRoot.waitFor({state:"visible"});
         // Resolve the established node by its graph identity, not its visibility:
@@ -1330,7 +1320,7 @@ try {
         assert.equal(tinyFactor.scale,.014);
         assert.equal(tinyFactor.native[0],.014);
         assert.equal(tinyFactor.factor,.014);
-        assert.equal(await osrRoot.locator('[data-value="outputFactor"]').textContent(),"0.014×");
+        assert.equal(await osrRoot.locator('[data-value="factor-width"]').count(),1);
         assert.match(await osrRoot.locator('[data-value="output"]').textContent(),/0\.014×/);
         await osrEdit("scaleValueArea","/2");
         await osrControl("megapixelsRadio").click();
@@ -1342,13 +1332,15 @@ try {
         assert.equal(tinyMP.native[1],.004);
         assert.ok(Math.abs(tinyMP.factor-Math.sqrt(4000/(1920*1080)))<1e-12);
         await osrEdit("megapixelsValueArea",.5184);
-        await osrControl("resolutionRadio").click();
-        await osrSelect("resolutionDropdown","720p");
-        assert.equal((await osrState()).preset,720);
-        await osrSelect("resolutionDropdown","541p",true);
-        assert.equal((await osrState()).preset,541);
-        await osrEdit("resolutionValueArea",.5);
-        assert.equal((await osrState()).preset,540);
+        // Legacy equivalent mode is migrated to the same pixel budget.
+        await page.evaluate(id=>{
+            const c=window.app.graph.getNodeById(id).resolutionMaster;
+            c.backendFallbackWidgets.targetResolution.value=540;
+            c.rescaleModeWidget.value="resolution";
+            c.restoreWidgetState();c.updateRescaleValue();
+        },osrNode.id);
+        assert.equal((await osrState()).mode,"megapixels");
+        assert.equal(await osrControl("resolutionRadio").count(),0);
         const configured=await osrState();
         assert.deepEqual(configured.base,[1920,1080]);
         assert.deepEqual(configured.native.slice(0,3),[.5,.5184,540]);
@@ -1359,14 +1351,15 @@ try {
         assert.ok(Math.abs(recalculated.factor-Math.sqrt(518400/(960*536)))<1e-12);
         assert.equal(recalculated.preset,540);
         assert.deepEqual(recalculated.estimate,{width:964,height:538});
-        for(const [button,mode] of [["resolutionRadio","resolution"],["upscaleRadio","manual"]]){
+        for(const [button,mode] of [["megapixelsRadio","megapixels"],["upscaleRadio","manual"]]){
             await osrSetBase(1920,1080);
             await osrControl(button).click();
             const before=await osrState();
             assert.equal(before.mode,mode);
             assert.deepEqual(before.estimate,{width:960,height:540});
             assert.equal(before.factor,.5);
-            await osrRoot.locator('[data-value="outputResolution"]').filter({hasText:/960\s*×\s*540/}).waitFor();
+            await osrRoot.locator('[data-value="scaled-width"]').filter({hasText:"960"}).waitFor();
+            assert.equal(await osrRoot.locator('[data-value="scaled-height"]').innerText(),"540");
             await assertWorkspaceFit(osrRoot,"scale-"+mode);
             await osrControl("autoResizeBtn").click();
             await osrWaitBase(960,536);

@@ -8,7 +8,6 @@ import { CustomValueDialogManager } from "./dialogs/custom_value_dialog_manager.
 import { SearchableDropdown } from "./components/searchable_dropdown.js";
 import { CustomPresetsManager } from "./presets/custom_presets_manager.js";
 import { PresetManagerDialog } from "./presets/preset_manager/preset_manager_dialog.js";
-import { RESOLUTION_OPTIONS } from "./node/default_node_properties.js";
 import { calculationMethods } from "./calculations/resolution_master_calculation_methods.js";
 import { autoDetectMethods } from "./auto_detect/auto_detect_methods.js";
 import { interactionMethods } from "./interaction/resolution_master_interaction_methods.js";
@@ -33,7 +32,6 @@ class ResolutionMasterCanvas {
         this.autoDetectRestore = null;
         this.dimensionCheckInterval = null;
         this._sourceObservation = null;
-        this.resolutions = [...RESOLUTION_OPTIONS];
 
         this.tooltips = tooltips;
         this.presetCategories = presetCategories;

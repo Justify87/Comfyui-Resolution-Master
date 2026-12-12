@@ -20,7 +20,7 @@ const measure=(name,label,edit)=>{
         +icon(name)+'<span class="rm-metric-label" title="'+label+'">'+label+'</span></div><div class="rm-center-row">'+value+lock+'</div></div>';
 };
 const handles=[["formatHandleX","x","right"],["formatHandleLeft","x","left"],["formatHandleY","y","top"],["formatHandleBottom","y","bottom"]];
-const scaling=[["upscaleRadio","Factor","Scale factor","scaleSlider","scaleValueArea","manual"],["megapixelsRadio","Scale to MP","Target MP","megapixelsSlider","megapixelsValueArea","megapixels"],["resolutionRadio","16:9 equivalent","Pixel budget","resolutionDropdown","resolutionValueArea","resolution"]];
+const scaling=[["upscaleRadio","Factor","Scale factor","scaleSlider","scaleValueArea","manual"],["megapixelsRadio","Scale to MP","Target MP","megapixelsSlider","megapixelsValueArea","megapixels"]];
 
 // Presentation-only partition: preserve the complete model preset order and snap set.
 const commonLandscape=new Set(["5:4","4:3","3:2","16:9","2:1","21:9"]);
@@ -53,14 +53,13 @@ const tpl=id=>[
     '<span class="rm-preset-note" data-value="presetNote" hidden></span><span class="rm-preset-note" data-value="projection"></span></section>',
     '<div class="rm-tabs" role="tablist" aria-label="Workspace sections">',...TABS.map(tab=>btn("tab_"+tab,TAB_LABELS[tab],'role="tab" id="'+id+'-'+tab+'" aria-controls="'+id+'-panel-'+tab+'"')),'</div>',
     '<section class="rm-panel" data-panel="scaling" role="tabpanel" id="'+id+'-panel-scaling" aria-labelledby="'+id+'-scaling">',
-    '<div class="rm-scale-method"><span class="rm-scale-label" id="'+id+'-scale-method">Scaling method</span><div class="rm-scale-modes" role="radiogroup" aria-labelledby="'+id+'-scale-method">',...scaling.map(([key,label,,,,mode])=>'<label class="rm-check"><input type="radio" name="'+id+'-scale-mode" data-control="'+key+'" value="'+mode+'"><span>'+label+'</span></label>'),'</div></div>',
-    ...scaling.map(([,,label,slider,value,mode])=>'<div class="rm-scale-row" data-scale-mode="'+mode+'" hidden><span class="rm-scale-label">'+label+'</span><div class="rm-scale-controls">'+(slider==="resolutionDropdown"?btn(slider,"",'class="rm-select"'):range(slider))+btn(value,mode==="resolution"?"Calculate from factor":"")+'</div></div>'),
-    '<table class="rm-scale-result" aria-label="Scale comparison" aria-live="polite"><thead><tr><th scope="col">Size and scale</th><th scope="col">Current</th><th scope="col">After applying</th></tr></thead><tbody>',
-    ...[["Base","base","nextBase"],["Scale factor","outputFactor","nextFactor"],["Estimated size","outputResolution","nextEstimate"]].map(([label,now,next])=>
-        '<tr><th scope="row">'+label+'</th><td data-value="'+now+'"></td><td data-value="'+next+'"></td></tr>'),
+    '<div class="rm-scale-method"><div class="rm-scale-modes" role="radiogroup" aria-label="Scaling method">',...scaling.map(([key,label,,,,mode])=>'<label class="rm-check"><input type="radio" name="'+id+'-scale-mode" data-control="'+key+'" value="'+mode+'"><span>'+label+'</span></label>'),'</div></div>',
+    ...scaling.map(([,,label,slider,value,mode])=>'<div class="rm-scale-row" data-scale-mode="'+mode+'" hidden><div class="rm-scale-controls">'+range(slider)+btn(value,"",'class="rm-scale-number"')+'</div></div>'),
+    '<table class="rm-scale-result" aria-label="Estimated scaled output" aria-live="polite"><colgroup><col><col><col class="rm-scale-arrow"><col><col></colgroup><thead><tr><th scope="col" aria-label="Measure"></th><th scope="col">Current</th><th aria-hidden="true"></th><th scope="col">Scaled</th><th scope="col">Factor</th></tr></thead><tbody>',
+    ...[["Width","width"],["Height","height"],["Megapixels","mp"]].map(([label,key])=>
+        '<tr><th scope="row">'+label+'</th><td data-value="current-'+key+'"></td><td class="rm-scale-arrow" aria-hidden="true">→</td><td data-value="scaled-'+key+'"></td><td data-value="factor-'+key+'"></td></tr>'),
     '</tbody></table>',
-    '<span class="rm-scale-note" data-value="scaleNote"></span>',
-    '<div class="rm-apply">',btn("autoResizeBtn","Apply to base"),'<span data-value="candidate"></span></div></section>',
+    '<div class="rm-apply rm-scale-apply">',btn("autoResizeBtn","Resize base"),'<span data-value="candidate"></span></div></section>',
     '<section class="rm-panel" data-panel="automation" role="tabpanel" id="'+id+'-panel-automation" aria-labelledby="'+id+'-automation">',
     '<div class="rm-auto-heading"><strong data-value="source"></strong>',btn("detectedInfo","Use image size"),'</div>',
     '<div class="rm-rules" role="group" aria-label="Processing steps"><strong>Processing steps</strong><div class="rm-rule">',checkbox("autoFitCheckbox","1. Fit to preset"),'<span>Closest visible size that fits, including swapped orientations.</span></div>',
@@ -209,14 +208,14 @@ export function createWorkspaceView(controller,root){
         const width=Number(controller.widthWidget?.value??p.valueX),height=Number(controller.heightWidget?.value??p.valueY);
         const manual=p.mode==="Manual Sliders",tab=TABS.includes(controller.activeFormatTab)?controller.activeFormatTab:TABS[0];
         const theme=resolveCanvasTheme(null,root);
-        for(const [key,value] of Object.entries({field:theme.field,text:theme.text,muted:theme.muted,border:theme.border,hover:theme.hover,active:theme.active,selected:theme.selectedIndicator,selectionText:theme.selectionText,accent:theme.frameAccent,focus:theme.focus,warning:theme.warning,success:theme.success,font:theme.fontFamily,radius:theme.radius+"px",fontSize:theme.baseFont+"px"})){if(root.style.getPropertyValue("--rm-"+key)!==String(value))root.style.setProperty("--rm-"+key,value);}
+        for(const [key,value] of Object.entries({field:theme.field,text:theme.text,muted:theme.muted,border:theme.border,hover:theme.hover,active:theme.active,selected:theme.selectedIndicator,selectionText:theme.selectionText,accent:theme.frameAccent,result:theme.resultColor??theme.text,focus:theme.focus,warning:theme.warning,success:theme.success,font:theme.fontFamily,radius:theme.radius+"px",fontSize:theme.baseFont+"px"})){if(root.style.getPropertyValue("--rm-"+key)!==String(value))root.style.setProperty("--rm-"+key,value);}
         root.dataset.compact=String(compact);
         renderFormats(state.ratio);
         for(const selector of [".rm-upper",".rm-formats",".rm-base",".rm-footer"])show(root.querySelector(selector),!manual);
         show(root.querySelector(".rm-manual"),manual);
         show(root.querySelector(".rm-tabs"),!manual&&!compact);
         for(const [key,panel] of panels)show(panel,!manual&&!compact&&tab===key);
-        const scaleMode=scaleRows.has(p.rescaleMode)?p.rescaleMode:"resolution";
+        const scaleMode=scaleRows.has(p.rescaleMode)?p.rescaleMode:"megapixels";
         for(const [mode,el] of scaleRows)show(el,mode===scaleMode);
         for(const [key,el] of controls){
             el.disabled=Boolean(controller.isResolutionControlDisabled?.(key)) ;
@@ -272,7 +271,7 @@ export function createWorkspaceView(controller,root){
         latentButton.setAttribute("aria-description",latentDetails);
         const factor=Number(p.rescaleValue);
         const factorText=scaleMode==="manual"?formatScaleFactor(factor,true):factorSummary(factor);
-        const method=scaleMode==="manual"?"Factor":scaleMode==="resolution"?p.targetResolution+"p equivalent":p.targetMegapixels+" MP";
+        const method=scaleMode==="manual"?"Factor":p.targetMegapixels+" MP";
         set("widthValueArea",width);set("heightValueArea",height);
         set("ratio",ratioLabel(state.ratio));set("size",formatMP(state.actualMP));
         set("output",factorText.length>12?factorSummary(factor):factorText);
@@ -332,29 +331,29 @@ export function createWorkspaceView(controller,root){
         control("presetDropdown").title=selection?selection.group+" / "+selection.name+" · nominal "+selection.width+"×"+selection.height+
             (selection.adjusted?" · actual "+width+"×"+height:""):"Choose a size preset";
         values.get("ratio").title="Target "+ratioLabel(state.ratio)+" · actual "+ratioLabel(state.actualRatio);
-        set("resolutionDropdown",p.targetResolution+"p equivalent");set("scaleValueArea",formatScalingValue(Number(p.upscaleValue),"×"));set("megapixelsValueArea",formatScalingValue(Number(p.targetMegapixels)," MP"));
+        set("scaleValueArea",formatScalingValue(Number(p.upscaleValue),"×"));set("megapixelsValueArea",formatScalingValue(Number(p.targetMegapixels)," MP"));
         if(!manual&&!compact&&tab==="scaling"){
             const estimate=controller.calculateScalingPreview();
-            set("outputResolution",estimate?estimate.width+" × "+estimate.height:"—");
-            set("base",width+" × "+height);
-            set("outputFactor",factorText);
+            const result=estimate?[estimate.width,estimate.height,estimate.width*estimate.height/1e6]:[];
+            const current=[width,height,width*height/1e6];
+            for(const [index,key] of ["width","height","mp"].entries()){
+                const before=current[index],after=result[index];
+                const display=n=>Number.isFinite(n)?(key==="mp"?formatMP(n).replace(/ MP$/,""):String(n)):"—";
+                set("current-"+key,display(before));
+                set("scaled-"+key,display(after));
+                set("factor-"+key,Number.isFinite(after)&&before>0?factorSummary(after/before):"—");
+                for(const prefix of ["scaled-","factor-"])values.get(prefix+key).dataset.changed=String(Number.isFinite(after)&&after!==before);
+            }
             const candidate=baseScalePreview(controller);
             controller.displayedScaleKey=candidate.key;
-            set("nextBase",candidate.pair?.join(" × ")??"—");
-            set("nextFactor",candidate.pair?(scaleMode==="manual"?factorText:factorSummary(candidate.next)):"—");
-            set("nextEstimate",candidate.downstream?candidate.downstream.width+" × "+candidate.downstream.height:"—");
-            set("candidate",controller.applyingScale?"Applying…":candidate.reason||candidate.note||"Change the base once. Keep scale settings.");
+            set("candidate",controller.applyingScale?"Applying…":candidate.reason||[candidate.pair?.join(" × "),candidate.note,scaleMode==="manual"?"Factor stays "+factorText:null].filter(Boolean).join(" · "));
             control("autoResizeBtn").disabled=!!candidate.reason||!!controller.applyingScale;
-            const equivalent=scaleMode==="resolution"?"Pixel count of "+Number((p.targetResolution*16/9).toFixed(2))+" × "+p.targetResolution+". ":"";
-            set("scaleNote",equivalent+"Estimated size assumes a downstream scaler. The model grid may change the base."+
-                (p.autoResizeOnChange?" This setting also scales future images.":""));
-            values.get("outputFactor").title="Editor factor: "+String(p.rescaleValue);
             for(const [key,value,unit] of [["scaleValueArea",p.upscaleValue,"×"],["megapixelsValueArea",p.targetMegapixels," MP"]]){
                 control(key).title=(controller.tooltips?.[key]??"")+" Current: "+formatScalingValue(Number(value),unit);
             }
         }
         set("manualWidth",width);set("manualHeight",height);
-        for(const key of ["presetDropdown","resolutionDropdown","scaleValueArea","megapixelsValueArea"]){
+        for(const key of ["presetDropdown","scaleValueArea","megapixelsValueArea"]){
             const button=control(key);
             button.setAttribute("aria-description",button.textContent+" · "+button.title);
         }

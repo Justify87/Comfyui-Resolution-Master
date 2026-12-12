@@ -10,8 +10,8 @@ export const LABELS=Object.freeze({
     widthValueArea:"Edit output width",heightValueArea:"Edit output height",batchSizeValueArea:"Edit batch size",
     presetDropdown:"Select size preset",
     aspectLockBtn:"Lock aspect ratio",swapBtn:"Swap dimensions",
-    upscaleRadio:"Factor",resolutionRadio:"16:9 equivalent",megapixelsRadio:"Scale to MP",
-    scaleSlider:"Scale factor",megapixelsSlider:"Output megapixels",resolutionDropdown:"Output preset (16:9 equivalent)",scaleValueArea:"Edit scale factor",resolutionValueArea:"Calculate from factor",megapixelsValueArea:"Edit output megapixels",
+    upscaleRadio:"Factor",megapixelsRadio:"Scale to MP",
+    scaleSlider:"Scale factor",megapixelsSlider:"Output megapixels",scaleValueArea:"Edit scale factor",megapixelsValueArea:"Edit output megapixels",
     autoDetectToggle:"Follow Input Image",detectedInfo:"Use image size",
     autoFitCheckbox:"Fit to preset",autoResizeBtn:"Apply to base",autoResizeCheckbox:"Apply scale"
 });
@@ -21,7 +21,7 @@ export function lockLabel(mode,axis){
     return (mode===axis?"Unlock ":mode==="all"?"Keep only ":"Keep ")+name;
 }
 export const BOOLEAN={autoDetectToggle:"autoDetect",autoFitCheckbox:"autoFitOnChange",autoResizeCheckbox:"autoResizeOnChange"};
-export const RADIO={upscaleRadio:"manual",resolutionRadio:"resolution",megapixelsRadio:"megapixels"};
+export const RADIO={upscaleRadio:"manual",megapixelsRadio:"megapixels"};
 export const SLIDER={baseMPSlider:[],scaleSlider:["upscaleValue","scaling_slider_min","scaling_slider_max","scaling_slider_step"],megapixelsSlider:["targetMegapixels","megapixels_slider_min","megapixels_slider_max","megapixels_slider_step"],
     widthSlider:["valueX",null,"manual_slider_max_w"],
     heightSlider:["valueY",null,"manual_slider_max_h"]};
@@ -41,11 +41,11 @@ const ACTIONS = Object.freeze({
     clearLockBtn:["toggleResolutionLock","none"],
 });
 const BUTTONS = new Set(["swapBtn","autoResizeBtn","runStepsBtn"]);
-const DROPDOWNS = new Set(["presetDropdown","resolutionDropdown"]);
+const DROPDOWNS = new Set(["presetDropdown"]);
 const VALUES = Object.freeze({
     baseMPValueArea:"baseMPValueArea",
     widthValueArea:"widthValueArea",heightValueArea:"heightValueArea",
-    scaleValueArea:"scaleValueArea",resolutionValueArea:"resolutionValueArea",megapixelsValueArea:"megapixelsValueArea",batchSizeValueArea:"batchSizeValueArea"
+    scaleValueArea:"scaleValueArea",megapixelsValueArea:"megapixelsValueArea",batchSizeValueArea:"batchSizeValueArea"
 });
 const TOGGLES = new Set(["autoDetectToggle"]);
 // Semantic actions are shared by pointer and keyboard; coordinates are only

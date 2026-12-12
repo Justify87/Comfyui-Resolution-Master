@@ -1,16 +1,3 @@
-export const RESOLUTION_OPTIONS = [
-    '144p',
-    '240p',
-    '360p',
-    '480p',
-    '720p',
-    '820p',
-    '1080p',
-    '1440p',
-    '2160p',
-    '4320p'
-];
-
 export const DEFAULT_NODE_PROPERTIES = {
     mode: "Manual",
     valueX: 512,
@@ -26,7 +13,7 @@ export const DEFAULT_NODE_PROPERTIES = {
     upscaleValue: 1.0,
     targetResolution: 1080,
     targetMegapixels: 2.0,
-    rescaleMode: "resolution",
+    rescaleMode: "manual",
     rescaleValue: 1.0,
     autoDetect: false,
     autoDetectSource: "backend",
@@ -41,7 +28,6 @@ export const DEFAULT_NODE_PROPERTIES = {
     manual_slider_max_h: 2048,
     section_extraControls_collapsed: true,
     workspaceExpandedHeight: null,
-    dropdown_resolution_expanded: false,
     dropdown_preset_expanded: false,
     customPresetsJSON: '',
 };

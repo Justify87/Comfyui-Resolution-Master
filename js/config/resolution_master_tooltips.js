@@ -12,9 +12,6 @@ export const tooltips = {
     upscaleRadio: "Use this multiplier for the Rescale Factor output.",
     scaleValueArea: "Click to enter a scale multiplier, for example 2 or /2.",
     
-    resolutionDropdown: "Choose the equivalent pixel count of a 16:9 resolution, preserving the base aspect ratio.",
-    resolutionRadio: "Use the selected p-resolution for the Rescale Factor output.",
-    resolutionValueArea: "Click to enter a scale value. Resolution Master will convert it to a p-resolution.",
     
     megapixelsRadio: "Use the megapixel target for the Rescale Factor output.",
     megapixelsValueArea: "Click to enter the target megapixels.",
