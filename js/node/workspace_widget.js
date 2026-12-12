@@ -86,7 +86,7 @@ export function installWorkspaceWidget(controller){
         },
         dispose(){
             if(disposed)return;
-            view.cancelGesture();disposed=true;
+            view.cancelGesture();view.clearPreview();disposed=true;
             if(frame!==null)cancelAnimationFrame(frame);
             frame=null;observer?.disconnect();unsubscribeTheme();
             controller._workspaceSize=null;

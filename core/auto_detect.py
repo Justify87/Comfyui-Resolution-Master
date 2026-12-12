@@ -110,6 +110,7 @@ def calculate_automation(action, current, divisor, lock="none", target=None, lin
     replay = {"kind": "automation", "base": list(current), "automatic": automatic, "steps": []}
     skipped = []
     selected = None
+    trace = {}
 
     def project(steps):
         return resolve_size(current, divisor, {**replay, "steps": steps}, lock, target, linked)
@@ -129,6 +130,7 @@ def calculate_automation(action, current, divisor, lock="none", target=None, lin
             nominal = detected
     if pair is None:
         raise ValueError("Current dimensions conflict with resolution lock or effective latent grid")
+    trace["detect"] = list(pair)
     if lock != "all" and not skipped:
         if action == "auto_fit" or automatic and fit:
             candidates = []
@@ -155,12 +157,15 @@ def calculate_automation(action, current, divisor, lock="none", target=None, lin
                 )
                 replay["steps"].append(step)
                 nominal = (step["width"], step["height"])
+                trace["preset_name"] = preset.get("name")
+                trace["preset_flipped"] = bool(flip)
                 if not flip:
                     selected = [preset.get("group"), preset.get("name")]
             elif automatic:
                 skipped.append("Fit")
             else:
                 raise ValueError("No visible preset satisfies the resolution lock and native grid")
+        trace["fit"] = list(pair)
         if action == "auto_resize" or automatic and resize:
             if rescale_mode == "manual":
                 step = {"kind": "resize", "factor": normalize_scaling_setting("upscale_value", upscale_value)}
@@ -190,6 +195,7 @@ def calculate_automation(action, current, divisor, lock="none", target=None, lin
         raise ValueError("Automation replay does not reproduce its committed geometry")
     return {"width": pair[0], "height": pair[1], "resolution_action": replay,
             "selected_preset_identity": selected, "skipped": skipped,
+            "automation_trace": {**trace, "fit": trace.get("fit", trace["detect"]), "final": list(pair)},
             "rescale_factor": calculate_rescale_factor(*pair, rescale_mode, upscale_value,
                                                        target_resolution, target_megapixels)}
 

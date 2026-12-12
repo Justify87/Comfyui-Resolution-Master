@@ -192,6 +192,12 @@ export const nodeLifecycleMethods = {
         if(this.modeWidget?.value!=null)p.mode=this.modeWidget.value;
         if(this.autoDetectWidget)p.autoDetect=Boolean(this.autoDetectWidget.value);
         if(this.rescaleModeWidget?.value!=null)p.rescaleMode=this.rescaleModeWidget.value;
+        if(!linked&&p.rescaleMode==="resolution"){
+            p.targetMegapixels=(p.targetResolution??1080)*(16/9)*(p.targetResolution??1080)/1e6;
+            p.rescaleMode="megapixels";
+            if(this.backendFallbackWidgets?.targetMegapixels)this.backendFallbackWidgets.targetMegapixels.value=p.targetMegapixels;
+            if(this.rescaleModeWidget)this.rescaleModeWidget.value=p.rescaleMode;
+        }
         if(this.rescaleValueWidget?.value!=null)p.rescaleValue=this.rescaleValueWidget.value;
         if(this.batchSizeWidget?.value!=null)p.batch_size=this.batchSizeWidget.value;
         const w=this.widthWidget?.value??p.valueX,h=this.heightWidget?.value??p.valueY;

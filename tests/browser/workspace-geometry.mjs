@@ -22,6 +22,8 @@ export async function assertWorkspaceGeometry(surface){
             const button=el.querySelector("button");
             if(button)check(button.scrollWidth<=button.clientWidth+1,key+" value overflow");
         }
+        check(Math.abs(plane.clientWidth-plane.clientHeight)<=1,"visualization plane must be square in CSS pixels");
+        check(near(viewport.width,viewport.height),"rendered visualization plane must be square");
         check(!q(".rm-metrics"),"separate metrics table");
         check(root.querySelectorAll('[data-value="ratio"]').length===1,"duplicate ratio");
         const ratio=Number(q('[data-handle="formatHandleX"]').getAttribute("aria-valuenow"));
@@ -83,7 +85,7 @@ export async function assertScalingMethodGeometry(group){
         return {labels,width:box.width/scale};
     });
     const {labels,width}=geometry;
-    assert.equal(labels.length,3);
+    assert.equal(labels.length,2);
     const near=(a,b)=>Math.abs(a-b)<=1;
     assert.ok(near(labels[0].left,0),"Scaling methods must start at the left edge: "+JSON.stringify(geometry));
     for(let i=0;i<labels.length;i++){
@@ -100,10 +102,35 @@ export async function assertScalingMethodGeometry(group){
 export async function assertWorkspaceFit(surface,label){
     const evidence=await surface.evaluate(root=>{
         const content=root.querySelector(".rm-content"),box=root.getBoundingClientRect();
-        const controls=[...root.querySelectorAll("[data-control]")].filter(el=>el.getClientRects().length);
+        const controls=[...root.querySelectorAll("[data-control],[data-format-more]")].filter(el=>el.getClientRects().length);
         const issues=[];
+        const plot=root.querySelector(".rm-plot"),plane=root.querySelector(".rm-frame");
+        if(plot.getClientRects().length){
+            if(Math.abs(plot.offsetWidth-plot.offsetHeight)>1||Math.abs(plane.clientWidth-plane.clientHeight)>1)issues.push("Visualization must be square");
+        }
+        const tabs=root.querySelector(".rm-tabs");
+        if(tabs?.getClientRects().length){
+            const items=[...tabs.querySelectorAll('[role="tab"]')],listStyle=getComputedStyle(tabs);
+            if(listStyle.display!=="flex"||listStyle.justifyContent!=="flex-start"||parseFloat(listStyle.borderBottomWidth)!==1)issues.push("Tabs must share a left-aligned baseline");
+            if(items.length!==2||items.filter(el=>el.getAttribute("aria-selected")==="true").length!==1)issues.push("Expected exactly one selected tab");
+            for(const item of items){
+                const style=getComputedStyle(item),selected=item.getAttribute("aria-selected")==="true";
+                if(style.backgroundColor!=="rgba(0, 0, 0, 0)"||parseFloat(style.borderRadius)!==0||parseFloat(style.borderTopWidth)!==0||parseFloat(style.borderLeftWidth)!==0||parseFloat(style.borderRightWidth)!==0||style.boxShadow!=="none")issues.push("Tab retains action-button styling");
+                if(parseFloat(style.borderBottomWidth)!==2||(selected?style.borderBottomColor!==style.color:style.borderBottomColor!=="rgba(0, 0, 0, 0)"))issues.push("Incorrect tab underline");
+                const range=document.createRange();range.selectNodeContents(item);
+                const textWidth=range.getBoundingClientRect().width,scale=item.getBoundingClientRect().width/item.offsetWidth;
+                if(Math.abs(item.offsetWidth-textWidth/scale-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))>2)issues.push("Tab width must follow its label");
+            }
+        }
+        for(const group of root.querySelectorAll(".rm-format-row")){
+            const buttons=[...group.querySelectorAll("button")];
+            if(!group.getClientRects().length)continue;
+            const rows=new Map();
+            for(const button of buttons){const y=Math.round(button.offsetTop);rows.set(y,(rows.get(y)||0)+1);}
+            if(buttons.length!==6||rows.size!==1||[...rows.values()].some(count=>count!==6))issues.push("Expected one row of six formats");
+        }
         for(const [index,el] of controls.entries()){
-            const key=el.dataset.control,b=el.getBoundingClientRect();
+            const key=el.dataset.control??"format-more-"+el.dataset.formatMore,b=el.getBoundingClientRect();
             if(b.left<box.left-1||b.right>box.right+1||b.top<box.top-1||b.bottom>box.bottom+1)issues.push(key+" outside widget");
             // Long user names may ellipsize only when the full name is accessible.
             if(el.tagName==="BUTTON"&&el.scrollWidth>el.clientWidth+1&&

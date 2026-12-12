@@ -52,20 +52,19 @@ test("manual scaling follows configured precision up to three decimal places", (
     }
 });
 
-test("resolution dropdown and native property edits commit the same execution settings", () => {
-    const c=scalingController({rescaleMode:"resolution"});
-    let callback;
-    c.resolutions=["720p","1080p"];
-    c.searchableDropdown={show(_items,options){callback=options.callback;}};
-    c.showDropdownMenu("resolutionDropdown",{});
-    callback("720p");
-    assert.equal(c.backendFallbackWidgets.targetResolution.value,720);
-    assert.equal(c.rescaleValueWidget.value,720*(4/3)/512);
-    callback("720garbage");
-    assert.equal(c.backendFallbackWidgets.targetResolution.value,720);
-    c.node.properties.targetResolution=1440;
-    c.handleNativePropertyChange("targetResolution");
-    assert.equal(c.backendFallbackWidgets.targetResolution.value,1440);
+test("legacy resolution mode restores equivalent MP and native edits use the active scaling setting", () => {
+    const c=scalingController();
+    c.backendFallbackWidgets.targetResolution.value=720;
+    c.rescaleModeWidget.value="resolution";
+    c.restoreWidgetState();
+    c.updateRescaleValue();
+    assert.equal(c.rescaleModeWidget.value,"megapixels");
+    assert.ok(Math.abs(c.backendFallbackWidgets.targetMegapixels.value-.9216)<1e-12);
+    assert.ok(Math.abs(c.rescaleValueWidget.value-Math.sqrt(921600/(512*512)))<1e-12);
+    c.node.properties.targetMegapixels=2;
+    c.handleNativePropertyChange("targetMegapixels");
+    assert.equal(c.backendFallbackWidgets.targetMegapixels.value,2);
+    assert.equal(c.rescaleValueWidget.value,Math.sqrt(2e6/(512*512)));
     c.node.inputs=[{name:"width",type:"INT",link:7}];
     assert.equal(c.commitScalingSetting("upscaleValue",3),false);
     assert.equal(c.backendFallbackWidgets.upscaleValue.value,1);

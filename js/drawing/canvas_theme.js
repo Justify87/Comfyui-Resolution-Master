@@ -71,6 +71,7 @@ export function resolveCanvasTheme(ctx, element = ctx?.canvas) {
     return {
         surface, inset:field, control:field, field, fieldBottom:field, panel:null,
         hover, active:selected, border, divider:border, text:readable, muted:labelColor, disabled,
+        resultColor:visibleColor(surface,[accent,text,foreground],doc,4.5),
         accent, indicator, frameAccent, selectedIndicator, selectionText, switchOn, switchOff, switchThumbOn, switchThumbOff,
         success, warning, fontFamily, radius, nodeRadius, borderWidth, baseFont,
         font:baseFont+"px "+fontFamily, small:(baseFont-1)+"px "+fontFamily, label:"600 "+baseFont+"px "+fontFamily,

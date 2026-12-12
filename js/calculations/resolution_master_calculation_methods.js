@@ -19,8 +19,8 @@ export const calculationMethods = {
         return this.customPresetsManager.getMergedPresets(this.presetCategories);
     },
 
-    getVisiblePresetsJSON() {
-        return JSON.stringify(Object.entries(this.getAllPresets()).flatMap(([group, entries])=>
+    getVisiblePresetsJSON(groupFilter=null) {
+        return JSON.stringify(Object.entries(this.getAllPresets()).filter(([group])=>groupFilter==null||group===groupFilter).flatMap(([group, entries])=>
             Object.entries(entries).filter(([, preset])=>!preset.isHidden).map(([name,preset])=>
                 ({group,name,width:preset.width,height:preset.height}))));
     },
@@ -32,7 +32,7 @@ export const calculationMethods = {
         const settings = normalizeCalculationSettings(
             props,
             overrides,
-            () => this.getVisiblePresetsJSON()
+            () => this.getVisiblePresetsJSON(action==="auto_detect"?this.node.properties.autoFitPresetGroup:null)
         );
 
         return {
@@ -69,8 +69,9 @@ export const calculationMethods = {
         // Factor conversion reads the base without claiming a detection event.
         // It can run alongside adoption, which invalidates it if the base changes.
         const converting = action === "target_resolution_from_scale";
-        const slot = converting ? "_conversionRequest" : "_calculationRequest";
-        if (converting) this._conversionRequest?.abort();
+        const slot = options.preview ? "_automationPreviewRequest" : converting ? "_conversionRequest" : "_calculationRequest";
+        if(options.preview)this._automationPreviewRequest?.abort();
+        else if (converting) this._conversionRequest?.abort();
         else if (!options.autoDetection) this.cancelBackendCalculation();
         const request = options.request ?? new AbortController();
         this[slot] = request;

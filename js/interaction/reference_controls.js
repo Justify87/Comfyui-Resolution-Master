@@ -3,18 +3,17 @@ import { FORMAT_PRESETS, TABS, TAB_LABELS, parseRatio } from "../canvas/format_m
 export const LABELS=Object.freeze({
     ...Object.fromEntries(FORMAT_PRESETS.map(r=>["format_"+r,"Aspect ratio "+r])),
     ...Object.fromEntries(TABS.map(t=>["tab_"+t,TAB_LABELS[t]])),
-    widthLockBtn:"Lock width",heightLockBtn:"Lock height",formatCustomBtn:"Custom aspect ratio",megapixelLockBtn:"Lock megapixels",baseMPSlider:"Base target megapixels",baseMPValueArea:"Edit base target megapixels",
-    ...Object.fromEntries([0.1,1,2,4,8,16,20,30].map(n=>["baseMP_"+n,"Set base target "+n+" megapixels"])),
+    widthLockBtn:"Lock width",heightLockBtn:"Lock height",megapixelLockBtn:"Lock megapixels",baseMPSlider:"Base target megapixels",baseMPValueArea:"Edit base target megapixels",
     workspaceStatusBtn:"Workspace status details",compactToggleBtn:"Compact workspace",compactHelpBtn:"Show Resolution Master help",
     widthSlider:"Width",heightSlider:"Height",
     ratioBtn:"Edit aspect ratio",scaleShortcut:"Open Scale",headerLatValueArea:"Select latent format",menuBtn:"Resolution Master options",
     widthValueArea:"Edit output width",heightValueArea:"Edit output height",batchSizeValueArea:"Edit batch size",
-    presetDropdown:"Select size preset",
+    presetDropdown:"Select size preset",fitGroupDropdown:"Fit preset category",
     aspectLockBtn:"Lock aspect ratio",swapBtn:"Swap dimensions",
-    upscaleRadio:"Factor",resolutionRadio:"16:9 equivalent",megapixelsRadio:"Scale to MP",
-    scaleSlider:"Scale factor",megapixelsSlider:"Output megapixels",resolutionDropdown:"Output preset (16:9 equivalent)",scaleValueArea:"Edit scale factor",resolutionValueArea:"Calculate from factor",megapixelsValueArea:"Edit output megapixels",
-    autoDetectToggle:"Follow image",detectedInfo:"Use image size",
-    autoFitBtn:"Fit to preset",autoFitCheckbox:"Fit to preset",autoResizeBtn:"Apply to base",autoResizeCheckbox:"Apply scale"
+    upscaleRadio:"Factor",megapixelsRadio:"Scale to MP",
+    scaleSlider:"Scale factor",megapixelsSlider:"Output megapixels",scaleValueArea:"Edit scale factor",megapixelsValueArea:"Edit output megapixels",
+    autoDetectToggle:"Follow Input Image",detectedInfo:"Use image size",
+    autoFitCheckbox:"Fit to preset",autoResizeBtn:"Apply to base",autoResizeCheckbox:"Apply scale"
 });
 export const LOCK_BUTTONS=Object.freeze({widthLockBtn:"width",heightLockBtn:"height",aspectLockBtn:"ratio",megapixelLockBtn:"mp"});
 export function lockLabel(mode,axis){
@@ -22,7 +21,7 @@ export function lockLabel(mode,axis){
     return (mode===axis?"Unlock ":mode==="all"?"Keep only ":"Keep ")+name;
 }
 export const BOOLEAN={autoDetectToggle:"autoDetect",autoFitCheckbox:"autoFitOnChange",autoResizeCheckbox:"autoResizeOnChange"};
-export const RADIO={upscaleRadio:"manual",resolutionRadio:"resolution",megapixelsRadio:"megapixels"};
+export const RADIO={upscaleRadio:"manual",megapixelsRadio:"megapixels"};
 export const SLIDER={baseMPSlider:[],scaleSlider:["upscaleValue","scaling_slider_min","scaling_slider_max","scaling_slider_step"],megapixelsSlider:["targetMegapixels","megapixels_slider_min","megapixels_slider_max","megapixels_slider_step"],
     widthSlider:["valueX",null,"manual_slider_max_w"],
     heightSlider:["valueY",null,"manual_slider_max_h"]};
@@ -30,11 +29,11 @@ export const SLIDER={baseMPSlider:[],scaleSlider:["upscaleValue","scaling_slider
 const ACTIONS = Object.freeze({
     menuBtn: ["showReferenceMenu"],
     workspaceStatusBtn:["showWorkspaceStatus"],
-    formatCustomBtn:["showCustomRatio"],
     headerLatValueArea: ["showLatentTypeSelector"],
     compactToggleBtn: ["toggleWorkspaceView"],
     compactHelpBtn: ["showHelpDialog"],
     detectedInfo:["handleDetectedClick"],
+    fitGroupDropdown:["showFitGroupSelector"],
     ratioBtn:["showCustomRatio"],
     scaleShortcut:["openWorkspaceTab","scaling"],
     ruleScaleBtn:["openWorkspaceTab","scaling"],
@@ -42,12 +41,12 @@ const ACTIONS = Object.freeze({
     backBtn:["setWorkspaceMode","Manual"],
     clearLockBtn:["toggleResolutionLock","none"],
 });
-const BUTTONS = new Set(["swapBtn","autoFitBtn","autoResizeBtn","runStepsBtn","managePresetsBtn"]);
-const DROPDOWNS = new Set(["presetDropdown","resolutionDropdown"]);
+const BUTTONS = new Set(["swapBtn","autoResizeBtn","runStepsBtn"]);
+const DROPDOWNS = new Set(["presetDropdown"]);
 const VALUES = Object.freeze({
     baseMPValueArea:"baseMPValueArea",
     widthValueArea:"widthValueArea",heightValueArea:"heightValueArea",
-    scaleValueArea:"scaleValueArea",resolutionValueArea:"resolutionValueArea",megapixelsValueArea:"megapixelsValueArea",batchSizeValueArea:"batchSizeValueArea"
+    scaleValueArea:"scaleValueArea",megapixelsValueArea:"megapixelsValueArea",batchSizeValueArea:"batchSizeValueArea"
 });
 const TOGGLES = new Set(["autoDetectToggle"]);
 // Semantic actions are shared by pointer and keyboard; coordinates are only
@@ -58,7 +57,6 @@ export function activateControl(controller, key, anchor) {
         const ratio=parseRatio(key.slice(7));if(ratio===null)return false;controller.selectFormatRatio(ratio);return true;
     }
     if(key.startsWith("tab_")&&TABS.includes(key.slice(4))){controller.selectWorkspaceTab(key.slice(4));return true;}
-    if(key.startsWith("baseMP_")){controller.setBaseTargetMP(Number(key.slice(7)));return true;}
     if(controller.withWorkspaceChange&&(LOCK_BUTTONS[key]||BOOLEAN[key]||RADIO[key]||key==="clearLockBtn"||key==="backBtn")){
         return controller.withWorkspaceChange(()=>dispatch(controller,key,anchor));
     }

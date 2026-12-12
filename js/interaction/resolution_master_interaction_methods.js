@@ -24,10 +24,8 @@ export const interactionMethods = {
             widthLockBtn: () => this.toggleResolutionLock("width"),
             heightLockBtn: () => this.toggleResolutionLock("height"),
             runStepsBtn: () => this.runImageSteps(),
-            autoFitBtn: () => this.handleAutoFit(),
             autoResizeBtn: () => this.handleAutoResize(),
 
-            managePresetsBtn: () => this.handleManagePresets(),
             compactHelpBtn: () => this.showHelpDialog()
         };
         actions[buttonName]?.();
@@ -69,7 +67,7 @@ export const interactionMethods = {
             "Keep one value with its lock. Another lock replaces it. Use the menu to freeze both dimensions. Unlock or unfreeze to edit again. Escape cancels a dialog. Use graph Undo after an edit.",
             "Connect MODEL in Auto to resolve the grid at execution. Connect width, height and latent to matching consumers. Check status for the run size.",
             "For a downstream scaler, connect rescale_factor and set Factor to /2 for half size. To double the base itself, choose 2× and Apply to base. Applying that factor again downstream would quadruple the original.",
-            "Connect input_image and enable Follow image. Fit runs before Scale on new images. Use image size restores raw sizing through the grid. Toggle following off and on to refresh a replaced file with the same name."
+            "Connect input_image and enable Follow Input Image. Fit runs before Scale on new images. Use image size restores raw sizing through the grid. Toggle following off and on to refresh a replaced file with the same name."
         ].join("\n\n"));
     },
     closeHelpDialog(){
@@ -139,7 +137,6 @@ export const interactionMethods = {
         const props = this.node.properties;
         const radioMap = {
             upscaleRadio: 'manual',
-            resolutionRadio: 'resolution',
             megapixelsRadio: 'megapixels'
         };
         if (!this.imageInFlight?.()&&props.rescaleMode !== radioMap[radioName]) this.cancelBackendCalculation?.();
@@ -153,13 +150,13 @@ export const interactionMethods = {
     },
 
     isResolutionControlDisabled(key){
-        if(!/^(widthValueArea|widthSlider|heightValueArea|heightSlider|format_|ratioBtn|autoFitBtn|formatCustomBtn|baseMP_|baseMPSlider|baseMPValueArea|presetDropdown|swapBtn)/.test(key))return false;
+        if(!/^(widthValueArea|widthSlider|heightValueArea|heightSlider|format_|ratioBtn|baseMPSlider|baseMPValueArea|presetDropdown|swapBtn)/.test(key))return false;
         const s=this.getFormatState();
         if(key==="widthValueArea"||key==="widthSlider")return s.widthLocked;
         if(key==="heightValueArea"||key==="heightSlider")return s.heightLocked;
-        if(key.startsWith("format_")||key==="ratioBtn"||key==="formatCustomBtn")return s.ratioLocked;
-        if(key.startsWith("baseMP_")||["baseMPSlider","baseMPValueArea"].includes(key))return s.locked;
-        if(key==="presetDropdown"||key==="autoFitBtn")return s.lockMode==="all";
+        if(key.startsWith("format_")||key==="ratioBtn")return s.ratioLocked;
+        if(["baseMPSlider","baseMPValueArea"].includes(key))return s.locked;
+        if(key==="presetDropdown")return s.lockMode==="all";
         if(key==="swapBtn"){
             const intent=this.getResolutionIntent();
             return s.lockMode==="all"||!intent||!resolveSize({current:this.currentResolution(),
@@ -216,8 +213,28 @@ export const interactionMethods = {
         this.requestCanvasUpdate(true);
     },
 
+    showFitGroupSelector(e) {
+        const p=this.node.properties;
+        if(!p.autoFitOnChange||this.hasLinkedParameter?.())return;
+        const groups=Object.entries(this.getAllPresets()).filter(([,entries])=>Object.values(entries).some(preset=>!preset.isHidden)).map(([group])=>group);
+        const items=[{text:"All presets",key:JSON.stringify(null)},...groups.map(group=>({text:group,key:JSON.stringify(group)}))];
+        this.searchableDropdown.show(items,{event:e,title:"Fit preset category",callback:key=>{
+            const group=JSON.parse(key);
+            if(group!==null&&!groups.includes(group))return;
+            if(p.autoFitPresetGroup===group)return;
+            const change=()=>{
+                if(!this.imageInFlight?.())this.cancelBackendCalculation?.();
+                p.autoFitPresetGroup=group;
+                this.syncBackendFallbackWidgets();
+                this.requestCanvasUpdate(true);
+                return true;
+            };
+            return this.withWorkspaceChange?this.withWorkspaceChange(change):change();
+        }});
+    },
+
     showPresetSelector(e) {
-        const p=this.node.properties,items=[];
+        const p=this.node.properties,items=[{text:"Fit to closest preset",key:"fit",group:"Actions"}];
         for(const [group,presets] of Object.entries(this.getAllPresets())){
             for(const [name,dims] of Object.entries(presets)){
                 if(dims.isHidden)continue;
@@ -226,11 +243,12 @@ export const interactionMethods = {
                     isCustom:Boolean(dims.isCustom)});
             }
         }
-        items.push({text:"Manage presets…",key:"manage"});
+        items.push({text:"Manage presets…",key:"manage",group:"Manage"});
         this.searchableDropdown.show(items,{event:e,title:"Size preset",initialExpanded:p.dropdown_preset_expanded||false,
             onExpandedChange:v=>{p.dropdown_preset_expanded=v;},
             callback:value=>{
                 if(value==="manage"){this.handleManagePresets();return;}
+                if(value==="fit"){if(!this.isResolutionControlDisabled("presetDropdown"))this.handleAutoFit();return;}
                 const [group,name]=JSON.parse(value);
                 this.applyPreset(group,name);
             }
@@ -270,36 +288,7 @@ export const interactionMethods = {
     },
 
     showDropdownMenu(dropdownName, e) {
-        const props = this.node.properties;
-        let items, callback, title, propertyKey;
-
-        if (dropdownName === 'presetDropdown') {
-            this.showPresetSelector(e);
-            return;
-        } else if (dropdownName === 'resolutionDropdown') {
-            items = this.resolutions;
-            title = 'Output preset (16:9 equivalent)';
-            propertyKey = 'dropdown_resolution_expanded';
-            callback = (value) => {
-                const resolutionValue = value.trim();
-                if (!/^\d+\s*p?$/i.test(resolutionValue)||!(parseInt(resolutionValue,10)>=1&&parseInt(resolutionValue,10)<=32768))
-                    return this.formatFailure("Enter an equivalent height from 1 to 32768 px");
-                this.commitScalingSetting('targetResolution', Number(resolutionValue.replace(/p$/i,"")));
-            };
-        }
-
-        if (items?.length && propertyKey) {
-            this.searchableDropdown.show(items, {
-                event: e,
-                callback,
-                title,
-                allowCustomValues: dropdownName === 'resolutionDropdown',
-                initialExpanded: props[propertyKey] || false,
-                onExpandedChange: (isExpanded) => {
-                    props[propertyKey] = isExpanded;
-                }
-            });
-        }
+        if (dropdownName === "presetDropdown") this.showPresetSelector(e);
     },
 
     handleManagePresets() {

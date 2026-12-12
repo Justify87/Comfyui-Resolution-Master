@@ -12,16 +12,12 @@ export const tooltips = {
     upscaleRadio: "Use this multiplier for the Rescale Factor output.",
     scaleValueArea: "Click to enter a scale multiplier, for example 2 or /2.",
     
-    resolutionDropdown: "Choose the equivalent pixel count of a 16:9 resolution, preserving the base aspect ratio.",
-    resolutionRadio: "Use the selected p-resolution for the Rescale Factor output.",
-    resolutionValueArea: "Click to enter a scale value. Resolution Master will convert it to a p-resolution.",
     
     megapixelsRadio: "Use the megapixel target for the Rescale Factor output.",
     megapixelsValueArea: "Click to enter the target megapixels.",
     
     // Auto-detect controls
     autoDetectToggle: "Detect the size from the connected input image.",
-    autoFitBtn: "Fit the current size to the closest preset now.",
     autoFitCheckbox: "When a new image is detected, fit it to the closest preset automatically.",
     autoResizeBtn: "Resize the current size using the selected scaling mode now.",
     autoResizeCheckbox: "When a new image is detected, resize it automatically using the selected scaling mode.",
@@ -29,7 +25,6 @@ export const tooltips = {
     
     // Preset controls
     presetDropdown: "Choose a resolution preset.",
-    managePresetsBtn: "Open the preset manager to add, edit, hide, or delete presets.",
     compactHelpBtn: "Show tasks and shortcuts.",
     
     // Reference workspace
@@ -39,7 +34,6 @@ export const tooltips = {
     megapixelLockBtn: "Keep the requested pixel budget across all sizing operations, within the native grid tolerance.",
     baseMPValueArea: "Enter the base resolution target (0.1–30 MP). This does not change the scaling target.",
     baseMPSlider: "Change pixel count. With a fixed axis the other dimension changes.",
-    formatCustomBtn: "Enter a custom aspect ratio, for example 5:4.",
     formatHandleX: "Drag horizontally to change aspect ratio.",
     formatHandleLeft: "Drag horizontally to change aspect ratio.",
     formatHandleY: "Drag vertically to change aspect ratio.",
