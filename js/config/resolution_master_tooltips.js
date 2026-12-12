@@ -39,7 +39,6 @@ export const tooltips = {
     megapixelLockBtn: "Keep the requested pixel budget across all sizing operations, within the native grid tolerance.",
     baseMPValueArea: "Enter the base resolution target (0.1–30 MP). This does not change the scaling target.",
     baseMPSlider: "Change pixel count. With a fixed axis the other dimension changes.",
-    formatCustomBtn: "Enter a custom aspect ratio, for example 5:4.",
     formatHandleX: "Drag horizontally to change aspect ratio.",
     formatHandleLeft: "Drag horizontally to change aspect ratio.",
     formatHandleY: "Drag vertically to change aspect ratio.",

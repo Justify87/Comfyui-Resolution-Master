@@ -109,7 +109,7 @@ try {
             image:node.isInputConnected(node.inputs.findIndex(s=>s.name==="input_image")),
             model:node.isInputConnected(node.inputs.findIndex(s=>s.name==="model")),
             downstream:node.isOutputConnected(0),
-            controlKeys:Object.keys(controls),stableControls:Object.fromEntries(Object.entries(controls).filter(([key])=>key.startsWith("format_")||key.startsWith("formatHandle")||["formatCustomBtn","swapBtn","megapixelLockBtn","aspectLockBtn","widthLockBtn","heightLockBtn","widthValueArea","heightValueArea","batchSizeValueArea","headerLatValueArea"].includes(key))),dims:[c.widthWidget.value,c.heightWidget.value],
+            controlKeys:Object.keys(controls),stableControls:Object.fromEntries(Object.entries(controls).filter(([key])=>key.startsWith("format_")||key.startsWith("formatHandle")||["swapBtn","megapixelLockBtn","aspectLockBtn","widthLockBtn","heightLockBtn","widthValueArea","heightValueArea","batchSizeValueArea","headerLatValueArea"].includes(key))),dims:[c.widthWidget.value,c.heightWidget.value],
             nativeTitle:node.title,customCount:node.widgets.filter(w=>w.name==="resolution_master_ui").length};
     },nodeId);
     const checkMetricActions=async()=>{
@@ -122,7 +122,7 @@ try {
         assert.equal(await swap.count(),1);
         assert.equal(await swap.textContent(),"⇄");
         assert.equal(await swap.locator('[data-rm-glyph="swap"]').getAttribute("aria-hidden"),"true");
-        assert.equal(await surface.locator(".rm-format-heading [data-control=swapBtn]").count(),0);
+        assert.equal(await surface.locator(".rm-formats [data-control=swapBtn],.rm-formats [data-control=formatCustomBtn],.rm-format-heading").count(),0);
         await assertWorkspaceGeometry(surface);
     };
     async function rendererJourney(mode){
@@ -260,6 +260,26 @@ try {
                 const r=el.getBoundingClientRect();return [(r.x-base.x)/scale,(r.y-base.y)/scale,r.width/scale,r.height/scale];
             });
         });
+        const disclosure=label=>surface.getByRole("button",{name:label,exact:true});
+        const square=surface.locator('[data-control="format_1:1"]');
+        const squareBefore=await square.boundingBox();
+        assert.ok(Math.abs(squareBefore.width-squareBefore.height)<=1,"Square preset must be square");
+        // Disclosure is view-only: both groups are independent and keep primary order.
+        for(const name of ["landscape","portrait"]){
+            const more=disclosure("More "+name+" formats");
+            const dims=(await inspect()).dims;
+            const before=await square.boundingBox();
+            await more.press("Enter");
+            const less=disclosure("Less "+name+" formats");
+            assert.equal(await less.getAttribute("aria-expanded"),"true");
+            assert.equal(await surface.locator(".rm-format-extra:visible").count(),1);
+            await assertWorkspaceFit(surface,"additional "+name+" formats");
+            const after=await square.boundingBox();
+            assert.ok(["x","y","width","height"].every(key=>Math.abs(before[key]-after[key])<=1),"Square moved on disclosure");
+            assert.deepEqual((await inspect()).dims,dims);
+            await less.press("Enter");
+            assert.equal(await surface.locator(".rm-format-extra:visible").count(),0);
+        }
         const compactGeometry=await upperGeometry();
         const compact=await inspect();
         await toggleView();

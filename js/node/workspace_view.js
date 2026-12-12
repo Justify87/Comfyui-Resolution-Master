@@ -23,6 +23,23 @@ const quick=[.1,1,2,4,8,16,20,30];
 const handles=[["formatHandleX","x","right"],["formatHandleLeft","x","left"],["formatHandleY","y","top"],["formatHandleBottom","y","bottom"]];
 const scaling=[["upscaleRadio","Factor","Scale factor","scaleSlider","scaleValueArea","manual"],["megapixelsRadio","Scale to MP","Target MP","megapixelsSlider","megapixelsValueArea","megapixels"],["resolutionRadio","16:9 equivalent","Pixel budget","resolutionDropdown","resolutionValueArea","resolution"]];
 
+// Presentation-only partition: preserve the complete model preset order and snap set.
+const commonLandscape=new Set(["5:4","4:3","3:2","16:9","2:1","21:9"]);
+const formatRows=FORMAT_GROUPS.map((group,index)=>{
+    const common=ratio=>commonLandscape.has(index?ratio.split(":").reverse().join(":"):ratio);
+    return {label:group.label,primary:group.ratios.filter(common),extra:group.ratios.filter(r=>!common(r))};
+});
+const formatButtons=ratios=>ratios.map(r=>btn("format_"+r,r)).join("");
+const formatSection=id=>'<section class="rm-formats" aria-label="Aspect ratio presets">'
+    +btn("format_1:1","1:1",'class="rm-format-square"')
+    +'<div class="rm-format-groups">'+formatRows.map((group,index)=>{
+        const extraId=id+"-formats-"+index;
+        return '<div class="rm-format-group" role="group" aria-label="'+group.label+'">'
+            +'<span class="rm-orientation" data-orientation="'+group.label.toLowerCase()+'" title="'+group.label+'" aria-hidden="true"></span>'
+            +'<div class="rm-format-row">'+formatButtons(group.primary)+'</div>'
+            +'<button type="button" class="rm-format-more" data-format-more="'+index+'" aria-expanded="false" aria-controls="'+extraId+'" aria-label="More '+group.label.toLowerCase()+' formats">More '+icon("expandWorkspace")+'</button>'
+            +'<div class="rm-format-row rm-format-extra" id="'+extraId+'" hidden>'+formatButtons(group.extra)+'</div></div>';
+    }).join("")+'</div></section>';
 const defaultPlot={x:0,y:0,w:340,h:210};
 const tpl=id=>[
     '<div class="rm-upper"><div class="rm-toolbar">',
@@ -32,8 +49,7 @@ const tpl=id=>[
     '<div class="rm-center"><div class="rm-center-row"><button type="button" class="rm-ratio-label" data-control="ratioBtn" data-value="ratio"></button>',btn("swapBtn",icon("swap"),'class="rm-metric-action"'),btn("aspectLockBtn",icon("unlock"),'class="rm-metric-action"'),'</div>',
     '<div class="rm-center-row rm-mp-summary">',icon("size"),'<strong class="rm-value" data-value="size" title="Actual megapixels"></strong>',btn("megapixelLockBtn",icon("unlock"),'class="rm-metric-action"'),'</div></div>',
     measure("width","Width","widthValueArea"),measure("height","Height","heightValueArea"),measure("output","Scale","scaleShortcut"),measure("batch","Batch","batchSizeValueArea"),'</div></div><div class="rm-run-summary" data-value="runSummary" aria-live="polite" hidden></div><div class="rm-context">',btn("clearLockBtn"),btn("stepsBtn"),'</div></div>',
-    '<section class="rm-formats"><div class="rm-format-heading"><strong>Aspect ratio</strong>',btn("format_1:1","1:1"),btn("formatCustomBtn","Custom"),'</div>',
-    ...FORMAT_GROUPS.map(group=>'<div class="rm-format-group" role="group" aria-label="'+group.label+'"><span class="rm-format-label">'+group.label+'</span><div class="rm-format-row">'+group.ratios.map(r=>btn("format_"+r,r)).join("")+'</div></div>'),'</section>',
+    formatSection(id),
     '<div class="rm-tabs" role="tablist" aria-label="Workspace sections">',...TABS.map(tab=>btn("tab_"+tab,TAB_LABELS[tab],'role="tab" id="'+id+'-'+tab+'" aria-controls="'+id+'-panel-'+tab+'"')),'</div>',
     '<section class="rm-panel" data-panel="resolution" id="'+id+'-panel-resolution" aria-labelledby="'+id+'-resolution">',
     '<div class="rm-size-row"><label class="rm-field">Size preset',btn("presetDropdown","",'class="rm-select"'),'</label>',
@@ -85,6 +101,31 @@ export function createWorkspaceView(controller,root){
         const rect=el.getBoundingClientRect();
         activateControl(controller,key,{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2});
     };
+    const disclosures=[...root.querySelectorAll("[data-format-more]")].map((button,index)=>({
+        button,extra:root.querySelector("#"+button.getAttribute("aria-controls")),group:formatRows[index],open:false
+    }));
+    const renderFormats=ratio=>{
+        for(const entry of disclosures){
+            const active=entry.group.extra.some(r=>parseRatio(r)===ratio);
+            const open=entry.open||active;
+            show(entry.extra,open);
+            entry.button.setAttribute("aria-expanded",String(open));
+            const label=(open?"Less ":"More ")+entry.group.label.toLowerCase()+" formats";
+            entry.button.setAttribute("aria-label",label);
+            entry.button.title=active?"Select another ratio to hide additional formats":label;
+            entry.button.disabled=blocked()||active;
+            if(entry.button.dataset.open!==String(open)){
+                entry.button.dataset.open=String(open);
+                entry.button.innerHTML=(open?"Less ":"More ")+icon(open?"compactWorkspace":"expandWorkspace");
+            }
+        }
+    };
+    for(const entry of disclosures)entry.button.addEventListener("click",()=>{
+        if(blocked()||entry.button.disabled)return;
+        entry.open=!entry.open;
+        renderFormats(controller.getFormatState().ratio);
+        controller.workspaceSurface?.requestDraw();
+    });
     for(const [key,el] of controls){
         const semantic=key==="manualMenu"?"menuBtn":key==="manualHelp"?"compactHelpBtn":key;
         if(LABELS[semantic])el.setAttribute("aria-label",LABELS[semantic]);
@@ -175,6 +216,7 @@ export function createWorkspaceView(controller,root){
         const theme=resolveCanvasTheme(null,root);
         for(const [key,value] of Object.entries({field:theme.field,text:theme.text,muted:theme.muted,border:theme.border,hover:theme.hover,active:theme.active,selected:theme.selectedIndicator,selectionText:theme.selectionText,accent:theme.frameAccent,focus:theme.focus,warning:theme.warning,success:theme.success,font:theme.fontFamily,radius:theme.radius+"px",fontSize:theme.baseFont+"px"})){if(root.style.getPropertyValue("--rm-"+key)!==String(value))root.style.setProperty("--rm-"+key,value);}
         root.dataset.compact=String(compact);
+        renderFormats(state.ratio);
         for(const selector of [".rm-upper",".rm-formats",".rm-footer"])show(root.querySelector(selector),!manual);
         show(root.querySelector(".rm-manual"),manual);
         show(root.querySelector(".rm-tabs"),!manual&&!compact);

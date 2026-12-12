@@ -153,11 +153,11 @@ export const interactionMethods = {
     },
 
     isResolutionControlDisabled(key){
-        if(!/^(widthValueArea|widthSlider|heightValueArea|heightSlider|format_|ratioBtn|autoFitBtn|formatCustomBtn|baseMP_|baseMPSlider|baseMPValueArea|presetDropdown|swapBtn)/.test(key))return false;
+        if(!/^(widthValueArea|widthSlider|heightValueArea|heightSlider|format_|ratioBtn|autoFitBtn|baseMP_|baseMPSlider|baseMPValueArea|presetDropdown|swapBtn)/.test(key))return false;
         const s=this.getFormatState();
         if(key==="widthValueArea"||key==="widthSlider")return s.widthLocked;
         if(key==="heightValueArea"||key==="heightSlider")return s.heightLocked;
-        if(key.startsWith("format_")||key==="ratioBtn"||key==="formatCustomBtn")return s.ratioLocked;
+        if(key.startsWith("format_")||key==="ratioBtn")return s.ratioLocked;
         if(key.startsWith("baseMP_")||["baseMPSlider","baseMPValueArea"].includes(key))return s.locked;
         if(key==="presetDropdown"||key==="autoFitBtn")return s.lockMode==="all";
         if(key==="swapBtn"){

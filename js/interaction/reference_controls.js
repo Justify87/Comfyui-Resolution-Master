@@ -3,7 +3,7 @@ import { FORMAT_PRESETS, TABS, TAB_LABELS, parseRatio } from "../canvas/format_m
 export const LABELS=Object.freeze({
     ...Object.fromEntries(FORMAT_PRESETS.map(r=>["format_"+r,"Aspect ratio "+r])),
     ...Object.fromEntries(TABS.map(t=>["tab_"+t,TAB_LABELS[t]])),
-    widthLockBtn:"Lock width",heightLockBtn:"Lock height",formatCustomBtn:"Custom aspect ratio",megapixelLockBtn:"Lock megapixels",baseMPSlider:"Base target megapixels",baseMPValueArea:"Edit base target megapixels",
+    widthLockBtn:"Lock width",heightLockBtn:"Lock height",megapixelLockBtn:"Lock megapixels",baseMPSlider:"Base target megapixels",baseMPValueArea:"Edit base target megapixels",
     ...Object.fromEntries([0.1,1,2,4,8,16,20,30].map(n=>["baseMP_"+n,"Set base target "+n+" megapixels"])),
     workspaceStatusBtn:"Workspace status details",compactToggleBtn:"Compact workspace",compactHelpBtn:"Show Resolution Master help",
     widthSlider:"Width",heightSlider:"Height",
@@ -30,7 +30,6 @@ export const SLIDER={baseMPSlider:[],scaleSlider:["upscaleValue","scaling_slider
 const ACTIONS = Object.freeze({
     menuBtn: ["showReferenceMenu"],
     workspaceStatusBtn:["showWorkspaceStatus"],
-    formatCustomBtn:["showCustomRatio"],
     headerLatValueArea: ["showLatentTypeSelector"],
     compactToggleBtn: ["toggleWorkspaceView"],
     compactHelpBtn: ["showHelpDialog"],
