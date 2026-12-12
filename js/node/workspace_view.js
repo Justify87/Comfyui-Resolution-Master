@@ -40,7 +40,7 @@ const formatSection=id=>'<section class="rm-formats" aria-label="Aspect ratio pr
             +'<button type="button" class="rm-format-more" data-format-more="'+index+'" aria-expanded="false" aria-controls="'+extraId+'" aria-label="More '+group.label.toLowerCase()+' formats">More '+icon("expandWorkspace")+'</button>'
             +'<div class="rm-format-row rm-format-extra" id="'+extraId+'" hidden>'+formatButtons(group.extra)+'</div></div>';
     }).join("")+'</div></section>';
-const defaultPlot={x:0,y:0,w:340,h:210};
+const defaultPlot={x:0,y:0,w:340,h:340};
 const tpl=id=>[
     '<div class="rm-upper"><div class="rm-toolbar">',
     btn("compactToggleBtn"),btn("autoDetectToggle",'<span class="rm-toggle-track" aria-hidden="true"></span><span>Follow image</span>'),btn("headerLatValueArea"),btn("menuBtn","⋮"),'</div>',

@@ -22,6 +22,8 @@ export async function assertWorkspaceGeometry(surface){
             const button=el.querySelector("button");
             if(button)check(button.scrollWidth<=button.clientWidth+1,key+" value overflow");
         }
+        check(Math.abs(plane.clientWidth-plane.clientHeight)<=1,"visualization plane must be square in CSS pixels");
+        check(near(viewport.width,viewport.height),"rendered visualization plane must be square");
         check(!q(".rm-metrics"),"separate metrics table");
         check(root.querySelectorAll('[data-value="ratio"]').length===1,"duplicate ratio");
         const ratio=Number(q('[data-handle="formatHandleX"]').getAttribute("aria-valuenow"));
@@ -102,6 +104,10 @@ export async function assertWorkspaceFit(surface,label){
         const content=root.querySelector(".rm-content"),box=root.getBoundingClientRect();
         const controls=[...root.querySelectorAll("[data-control],[data-format-more]")].filter(el=>el.getClientRects().length);
         const issues=[];
+        const plot=root.querySelector(".rm-plot"),plane=root.querySelector(".rm-frame");
+        if(plot.getClientRects().length){
+            if(Math.abs(plot.offsetWidth-plot.offsetHeight)>1||Math.abs(plane.clientWidth-plane.clientHeight)>1)issues.push("Visualization must be square");
+        }
         for(const group of root.querySelectorAll(".rm-format-row")){
             const buttons=[...group.querySelectorAll("button")];
             if(!group.getClientRects().length)continue;
