@@ -253,10 +253,11 @@ try {
         assert.deepEqual(s.dims,[1024,768]);
         assert.equal(s.customCount,1);
         assert.ok(["baseMPSlider","presetDropdown","autoDetectToggle","scaleShortcut","ratioBtn"].every(key=>s.controlKeys.includes(key)));
-        assert.ok(!s.controlKeys.includes("tab_resolution"));
+        assert.ok(!s.controlKeys.includes("tab_scaling"));
+        assert.equal(await surface.locator('[data-control="tab_resolution"],[data-panel="resolution"],[data-control^="baseMP_"]').count(),0);
         const upperGeometry=()=>surface.evaluate(root=>{
             const base=root.getBoundingClientRect(),scale=base.width/root.offsetWidth;
-            return [...root.querySelectorAll(".rm-toolbar,.rm-plot,[data-frame],.rm-formats,.rm-format-row")].filter(el=>el.getClientRects().length).map(el=>{
+            return [...root.querySelectorAll(".rm-toolbar,.rm-plot,[data-frame],.rm-formats,.rm-format-row,.rm-base")].filter(el=>el.getClientRects().length).map(el=>{
                 const r=el.getBoundingClientRect();return [(r.x-base.x)/scale,(r.y-base.y)/scale,r.width/scale,r.height/scale];
             });
         });
@@ -283,8 +284,8 @@ try {
         const compactGeometry=await upperGeometry();
         const compact=await inspect();
         await toggleView();
-        await surface.getByRole("tab",{name:"Size",exact:true}).focus();
-        await surface.getByRole("tab",{name:"Size",exact:true}).press("Enter");
+        await surface.getByRole("tab",{name:"Scale",exact:true}).focus();
+        await surface.getByRole("tab",{name:"Scale",exact:true}).press("Enter");
         const expanded=await inspect();
         assert.ok(expanded.workspace[1]>compact.workspace[1]&&expanded.bounds[3]>compact.bounds[3]);
         assert.deepEqual(expanded.stableControls,compact.stableControls);
@@ -294,6 +295,9 @@ try {
         assert.deepEqual(expanded.dims,compact.dims);
         assert.ok(expanded.image&&expanded.model&&expanded.downstream);
         await checkMetricActions();
+        await control("tab_automation").click();
+        assert.deepEqual(await upperGeometry(),expandedGeometry);
+        await control("tab_scaling").click();
         await capture("600-dark-expanded");
         await toggleView();
         assert.deepEqual((await inspect()).dims,compact.dims);
@@ -391,10 +395,10 @@ try {
             await control("heightValueArea").filter({hasText:"1600"}).waitFor();
             assert.deepEqual((await inspect()).dims,[1200,1600]);
             await control("widthLockBtn").click();
-            await control("tab_resolution").click();
+            await control("tab_scaling").click();
             await resize(600);
             console.log("Compact edits, constraints, recovery and direct scaling passed");
-            await control("baseMP_20").click();
+            await edit(control("baseMPValueArea"),"20");
             const lock=control("megapixelLockBtn"),identity=await lock.elementHandle();
             await lock.focus();await lock.press("Space");
             // Controller commit is synchronous; the real DOM updates on the next draw.
@@ -409,7 +413,7 @@ try {
             assert.equal(await lock.getAttribute("aria-pressed"),"true");
             assert.ok(await identity.evaluate(el=>el.isConnected&&el===document.activeElement));
             await identity.dispose();
-            assert.ok(await control("baseMP_20").isDisabled());
+            assert.ok(await control("baseMPValueArea").isDisabled());
             await control("format_9:16").click();
             const portrait=await state();
             assert.equal(portrait.targetMP,20);
@@ -434,7 +438,7 @@ try {
             assert.ok(await group.getByRole("radio",{name:"Scale to MP",exact:true}).isChecked());
             assert.ok(await group.getByRole("radio",{name:"Scale to MP",exact:true}).evaluate(el=>el===document.activeElement));
             assert.deepEqual(await state(),base);
-            await control("tab_resolution").click();
+            await control("tab_scaling").click();
             await control("baseMPSlider").waitFor({state:"visible"});
             // The real graph canvas owns the transform; use actual hit testing.
             const zoomTo=async zoom=>{
@@ -1421,7 +1425,7 @@ try {
     assert.deepEqual(restoredScaling.preview,{width:restoredScaling.base[0]*2,height:restoredScaling.base[1]*2});
     await page.waitForFunction(id=>{const c=window.app.graph.getNodeById(id)?.resolutionMaster;return c?.isCompactWorkspace()&&c.isCompactWorkspace();},nodeId);
     await surface.getByRole("button",{name:"Expand workspace",exact:true}).press("Enter");
-    await page.waitForFunction(id=>!!window.app.graph.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_resolution"]')?.getClientRects().length,nodeId);
+    await page.waitForFunction(id=>!!window.app.graph.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_scaling"]')?.getClientRects().length,nodeId);
     assert.equal(restored.customCount,1);
     // Real user history commands. Establish a normal expanded state, toggle
     // using the public action, then use ComfyUI's own keyboard commands.
@@ -1431,12 +1435,12 @@ try {
     await page.evaluate(()=>document.activeElement?.blur());
     await page.keyboard.press("Control+z");
     await page.waitForFunction(id=>{const c=window.app.graph.getNodeById(id)?.resolutionMaster;return c&&!c.isCompactWorkspace();},nodeId,{timeout:15000});
-    await page.waitForFunction(id=>!!window.app.graph.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_resolution"]')?.getClientRects().length,nodeId);
+    await page.waitForFunction(id=>!!window.app.graph.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_scaling"]')?.getClientRects().length,nodeId);
     await page.waitForTimeout(300);
     await page.keyboard.press("Control+y");
     await page.waitForFunction(id=>window.app.graph.getNodeById(id)?.resolutionMaster?.isCompactWorkspace(),nodeId,{timeout:15000});
     await surface.getByRole("button",{name:"Expand workspace",exact:true}).press("Enter");
-    await page.waitForFunction(id=>!!window.app.graph.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_resolution"]')?.getClientRects().length,nodeId);
+    await page.waitForFunction(id=>!!window.app.graph.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_scaling"]')?.getClientRects().length,nodeId);
     assert.equal(await page.evaluate(id=>window.app.graph.getNodeById(id).title,nodeId),"Resolution Master — history baseline");
     // Round-trip complete requests, including a nominal width that differs
     // from the grid preview. Keep focus inside the workspace for shortcuts.
@@ -1718,7 +1722,7 @@ try {
     assert.equal(await page.evaluate(id=>window.app.canvas.graph.getNodeById(id).resolutionMaster.getFormatState().targetMP,nested.id),2);
     const nestedSurface=page.locator('[data-resolution-master-workspace="true"]').filter({visible:true});
     await nestedSurface.getByRole("button",{name:"Expand workspace",exact:true}).press("Enter");
-    await page.waitForFunction(id=>!!window.app.canvas.graph?.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_resolution"]')?.getClientRects().length,nested.id);
+    await page.waitForFunction(id=>!!window.app.canvas.graph?.getNodeById(id)?.resolutionMaster?.workspaceSurface?.root?.querySelector('[data-control="tab_scaling"]')?.getClientRects().length,nested.id);
     console.log("Compact regression: native subgraph conversion, persistence and expansion passed.");
     await page.evaluate(()=>window.app.canvas.graph.remove(window.app.canvas.graph.nodes.find(x=>x.type==="ResolutionMaster")));
     await nestedSurface.waitFor({state:"hidden",timeout:30000});

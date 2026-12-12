@@ -54,11 +54,13 @@
 [data-resolution-master-workspace] .rm-context {display:flex;align-items:center;gap:var(--rm-gap);}
 [data-resolution-master-workspace] .rm-context:has(> :not([hidden])) {padding:2px 0;}
 [data-resolution-master-workspace] .rm-context button {background:transparent;border-color:transparent;}
-[data-resolution-master-workspace] .rm-toolbar {display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,max-content) 30px;gap:var(--rm-small-gap);align-items:center;}
+[data-resolution-master-workspace] .rm-toolbar {display:grid;grid-template-columns:30px max-content minmax(0,1fr) minmax(0,max-content) 30px;gap:var(--rm-small-gap);align-items:center;}
 [data-resolution-master-workspace] [data-control="autoDetectToggle"] {display:flex;align-items:center;gap:8px;justify-content:flex-start;background:transparent;border-color:transparent;}
 [data-resolution-master-workspace] .rm-toggle-track {display:inline-flex;align-items:center;width:28px;height:16px;flex:none;border:1px solid var(--rm-border);border-radius:8px;background:var(--rm-field);padding:2px;}
 [data-resolution-master-workspace] .rm-toggle-track::before {content:"";width:10px;height:10px;border-radius:50%;background:var(--rm-text);}
 [data-resolution-master-workspace] [data-control="autoDetectToggle"][aria-pressed="true"] .rm-toggle-track {justify-content:flex-end;background:var(--rm-active);border-color:var(--rm-selected);}
+[data-resolution-master-workspace] .rm-toolbar [data-control="presetDropdown"] {background:transparent;border-color:transparent;text-align:center;min-width:0;}
+[data-resolution-master-workspace] .rm-toolbar [data-control="presetDropdown"]:not(:disabled):hover {background:var(--rm-hover);}
 [data-resolution-master-workspace] [data-control="headerLatValueArea"] {background:transparent;border-color:transparent;text-align:right;}
 [data-resolution-master-workspace] [data-control="compactToggleBtn"] {background:transparent;border-color:transparent;}
 [data-resolution-master-workspace] [data-latent-state="success"] .rm-latent-indicator {color:var(--rm-success);}
@@ -150,8 +152,6 @@
 [data-resolution-master-workspace] .rm-tabs button[role="tab"][aria-selected="true"] {
     color:var(--rm-text);border-bottom-color:currentColor;font-weight:600;
 }
-[data-resolution-master-workspace] .rm-quick {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--rm-small-gap);}
-[data-resolution-master-workspace] .rm-quick button {padding-inline:0;}
 [data-resolution-master-workspace] .rm-ticks {display:flex;justify-content:space-between;color:var(--rm-muted);font-size:.85em;margin-top:-4px;}
 [data-resolution-master-workspace] .rm-field {display:flex;align-items:center;white-space:nowrap;gap:var(--rm-small-gap);min-width:0;}
 [data-resolution-master-workspace] .rm-field>span {color:var(--rm-muted);}
@@ -181,11 +181,7 @@
 [data-resolution-master-workspace] .rm-footer button[data-warning="true"] {border-color:var(--rm-warning);}
 [data-resolution-master-workspace] .rm-manual label>strong {float:right;}
 [data-resolution-master-workspace] .rm-manual .rm-toolbar {display:flex;justify-content:flex-end;}
-[data-resolution-master-workspace] .rm-size-row,
 [data-resolution-master-workspace] .rm-apply {display:flex;flex-wrap:wrap;align-items:center;gap:var(--rm-gap);}
-[data-resolution-master-workspace] .rm-size-row .rm-field:first-child {flex:1 1 200px;}
-[data-resolution-master-workspace] .rm-size-row .rm-field:last-child {margin-left:auto;}
-[data-resolution-master-workspace] [data-control="baseMPValueArea"] {min-width:88px;}
 [data-resolution-master-workspace] .rm-apply {border-top:1px solid var(--rm-border);padding-top:var(--rm-gap);}
 [data-resolution-master-workspace] .rm-apply span {flex:1 1 230px;font-variant-numeric:tabular-nums;}
 [data-resolution-master-workspace] [data-control="workspaceStatusBtn"] {flex:1 1 215px;background:transparent;border-color:transparent;text-align:right;white-space:normal;}
@@ -198,3 +194,5 @@
 
 [data-resolution-master-workspace] .rm-preset-note {color:var(--rm-muted);font-size:.9em;}
 [data-resolution-master-workspace] .rm-metric-action[aria-pressed=true] {box-shadow:none;}
+
+[data-resolution-master-workspace] .rm-base {display:flex;flex-direction:column;gap:var(--rm-small-gap);min-width:0;}

@@ -1,8 +1,8 @@
 // Pure format and pixel-budget model. No host, DOM, or backend dependencies.
 import { isLocked } from "./resolution_math.js";
 export const MP_MIN=0.1, MP_MAX=30, MP_STEP=0.1;
-export const TABS=Object.freeze(["resolution","scaling","automation"]);
-export const TAB_LABELS=Object.freeze({resolution:"Size",scaling:"Scale",automation:"On image change"});
+export const TABS=Object.freeze(["scaling","automation"]);
+export const TAB_LABELS=Object.freeze({scaling:"Scale",automation:"On image change"});
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const finite=(v,f)=>Number.isFinite(Number(v))&&Number(v)>0?Number(v):f;
 const pairs=["1:3","9:21","5:12","1:2","9:16","4:7","10:16","2:3","13:19","3:4","7:9","4:5"];

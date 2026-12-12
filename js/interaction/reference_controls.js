@@ -4,7 +4,6 @@ export const LABELS=Object.freeze({
     ...Object.fromEntries(FORMAT_PRESETS.map(r=>["format_"+r,"Aspect ratio "+r])),
     ...Object.fromEntries(TABS.map(t=>["tab_"+t,TAB_LABELS[t]])),
     widthLockBtn:"Lock width",heightLockBtn:"Lock height",megapixelLockBtn:"Lock megapixels",baseMPSlider:"Base target megapixels",baseMPValueArea:"Edit base target megapixels",
-    ...Object.fromEntries([0.1,1,2,4,8,16,20,30].map(n=>["baseMP_"+n,"Set base target "+n+" megapixels"])),
     workspaceStatusBtn:"Workspace status details",compactToggleBtn:"Compact workspace",compactHelpBtn:"Show Resolution Master help",
     widthSlider:"Width",heightSlider:"Height",
     ratioBtn:"Edit aspect ratio",scaleShortcut:"Open Scale",headerLatValueArea:"Select latent format",menuBtn:"Resolution Master options",
@@ -14,7 +13,7 @@ export const LABELS=Object.freeze({
     upscaleRadio:"Factor",resolutionRadio:"16:9 equivalent",megapixelsRadio:"Scale to MP",
     scaleSlider:"Scale factor",megapixelsSlider:"Output megapixels",resolutionDropdown:"Output preset (16:9 equivalent)",scaleValueArea:"Edit scale factor",resolutionValueArea:"Calculate from factor",megapixelsValueArea:"Edit output megapixels",
     autoDetectToggle:"Follow image",detectedInfo:"Use image size",
-    autoFitBtn:"Fit to preset",autoFitCheckbox:"Fit to preset",autoResizeBtn:"Apply to base",autoResizeCheckbox:"Apply scale"
+    autoFitCheckbox:"Fit to preset",autoResizeBtn:"Apply to base",autoResizeCheckbox:"Apply scale"
 });
 export const LOCK_BUTTONS=Object.freeze({widthLockBtn:"width",heightLockBtn:"height",aspectLockBtn:"ratio",megapixelLockBtn:"mp"});
 export function lockLabel(mode,axis){
@@ -41,7 +40,7 @@ const ACTIONS = Object.freeze({
     backBtn:["setWorkspaceMode","Manual"],
     clearLockBtn:["toggleResolutionLock","none"],
 });
-const BUTTONS = new Set(["swapBtn","autoFitBtn","autoResizeBtn","runStepsBtn","managePresetsBtn"]);
+const BUTTONS = new Set(["swapBtn","autoResizeBtn","runStepsBtn"]);
 const DROPDOWNS = new Set(["presetDropdown","resolutionDropdown"]);
 const VALUES = Object.freeze({
     baseMPValueArea:"baseMPValueArea",
@@ -57,7 +56,6 @@ export function activateControl(controller, key, anchor) {
         const ratio=parseRatio(key.slice(7));if(ratio===null)return false;controller.selectFormatRatio(ratio);return true;
     }
     if(key.startsWith("tab_")&&TABS.includes(key.slice(4))){controller.selectWorkspaceTab(key.slice(4));return true;}
-    if(key.startsWith("baseMP_")){controller.setBaseTargetMP(Number(key.slice(7)));return true;}
     if(controller.withWorkspaceChange&&(LOCK_BUTTONS[key]||BOOLEAN[key]||RADIO[key]||key==="clearLockBtn"||key==="backBtn")){
         return controller.withWorkspaceChange(()=>dispatch(controller,key,anchor));
     }

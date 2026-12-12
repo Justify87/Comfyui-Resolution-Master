@@ -21,7 +21,6 @@ export const tooltips = {
     
     // Auto-detect controls
     autoDetectToggle: "Detect the size from the connected input image.",
-    autoFitBtn: "Fit the current size to the closest preset now.",
     autoFitCheckbox: "When a new image is detected, fit it to the closest preset automatically.",
     autoResizeBtn: "Resize the current size using the selected scaling mode now.",
     autoResizeCheckbox: "When a new image is detected, resize it automatically using the selected scaling mode.",
@@ -29,7 +28,6 @@ export const tooltips = {
     
     // Preset controls
     presetDropdown: "Choose a resolution preset.",
-    managePresetsBtn: "Open the preset manager to add, edit, hide, or delete presets.",
     compactHelpBtn: "Show tasks and shortcuts.",
     
     // Reference workspace

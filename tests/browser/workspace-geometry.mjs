@@ -112,7 +112,7 @@ export async function assertWorkspaceFit(surface,label){
         if(tabs?.getClientRects().length){
             const items=[...tabs.querySelectorAll('[role="tab"]')],listStyle=getComputedStyle(tabs);
             if(listStyle.display!=="flex"||listStyle.justifyContent!=="flex-start"||parseFloat(listStyle.borderBottomWidth)!==1)issues.push("Tabs must share a left-aligned baseline");
-            if(items.length!==3||items.filter(el=>el.getAttribute("aria-selected")==="true").length!==1)issues.push("Expected exactly one selected tab");
+            if(items.length!==2||items.filter(el=>el.getAttribute("aria-selected")==="true").length!==1)issues.push("Expected exactly one selected tab");
             for(const item of items){
                 const style=getComputedStyle(item),selected=item.getAttribute("aria-selected")==="true";
                 if(style.backgroundColor!=="rgba(0, 0, 0, 0)"||parseFloat(style.borderRadius)!==0||parseFloat(style.borderTopWidth)!==0||parseFloat(style.borderLeftWidth)!==0||parseFloat(style.borderRightWidth)!==0||style.boxShadow!=="none")issues.push("Tab retains action-button styling");

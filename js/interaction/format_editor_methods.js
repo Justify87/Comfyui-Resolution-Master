@@ -32,7 +32,7 @@ export const formatEditorMethods = {
         if(!this.getFormatState().ratioLocked)this.customValueDialogManager.showCustomValueDialog("ratio");
     },
     selectWorkspaceTab(tab){
-        if(!TABS.includes(tab)||tab===(this.activeFormatTab||"resolution"))return;
+        if(!TABS.includes(tab)||tab===(this.activeFormatTab||TABS[0]))return;
         this.activeFormatTab=tab;
         this.workspaceSurface?.cancelGesture?.();
         this.requestCanvasUpdate(true);

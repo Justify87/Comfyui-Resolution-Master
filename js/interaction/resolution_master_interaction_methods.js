@@ -24,10 +24,8 @@ export const interactionMethods = {
             widthLockBtn: () => this.toggleResolutionLock("width"),
             heightLockBtn: () => this.toggleResolutionLock("height"),
             runStepsBtn: () => this.runImageSteps(),
-            autoFitBtn: () => this.handleAutoFit(),
             autoResizeBtn: () => this.handleAutoResize(),
 
-            managePresetsBtn: () => this.handleManagePresets(),
             compactHelpBtn: () => this.showHelpDialog()
         };
         actions[buttonName]?.();
@@ -153,13 +151,13 @@ export const interactionMethods = {
     },
 
     isResolutionControlDisabled(key){
-        if(!/^(widthValueArea|widthSlider|heightValueArea|heightSlider|format_|ratioBtn|autoFitBtn|baseMP_|baseMPSlider|baseMPValueArea|presetDropdown|swapBtn)/.test(key))return false;
+        if(!/^(widthValueArea|widthSlider|heightValueArea|heightSlider|format_|ratioBtn|baseMPSlider|baseMPValueArea|presetDropdown|swapBtn)/.test(key))return false;
         const s=this.getFormatState();
         if(key==="widthValueArea"||key==="widthSlider")return s.widthLocked;
         if(key==="heightValueArea"||key==="heightSlider")return s.heightLocked;
         if(key.startsWith("format_")||key==="ratioBtn")return s.ratioLocked;
-        if(key.startsWith("baseMP_")||["baseMPSlider","baseMPValueArea"].includes(key))return s.locked;
-        if(key==="presetDropdown"||key==="autoFitBtn")return s.lockMode==="all";
+        if(["baseMPSlider","baseMPValueArea"].includes(key))return s.locked;
+        if(key==="presetDropdown")return s.lockMode==="all";
         if(key==="swapBtn"){
             const intent=this.getResolutionIntent();
             return s.lockMode==="all"||!intent||!resolveSize({current:this.currentResolution(),
@@ -217,7 +215,7 @@ export const interactionMethods = {
     },
 
     showPresetSelector(e) {
-        const p=this.node.properties,items=[];
+        const p=this.node.properties,items=[{text:"Fit to closest preset",key:"fit",group:"Actions"}];
         for(const [group,presets] of Object.entries(this.getAllPresets())){
             for(const [name,dims] of Object.entries(presets)){
                 if(dims.isHidden)continue;
@@ -226,11 +224,12 @@ export const interactionMethods = {
                     isCustom:Boolean(dims.isCustom)});
             }
         }
-        items.push({text:"Manage presets…",key:"manage"});
+        items.push({text:"Manage presets…",key:"manage",group:"Manage"});
         this.searchableDropdown.show(items,{event:e,title:"Size preset",initialExpanded:p.dropdown_preset_expanded||false,
             onExpandedChange:v=>{p.dropdown_preset_expanded=v;},
             callback:value=>{
                 if(value==="manage"){this.handleManagePresets();return;}
+                if(value==="fit"){if(!this.isResolutionControlDisabled("presetDropdown"))this.handleAutoFit();return;}
                 const [group,name]=JSON.parse(value);
                 this.applyPreset(group,name);
             }
