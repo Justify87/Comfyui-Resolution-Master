@@ -69,8 +69,9 @@ export const calculationMethods = {
         // Factor conversion reads the base without claiming a detection event.
         // It can run alongside adoption, which invalidates it if the base changes.
         const converting = action === "target_resolution_from_scale";
-        const slot = converting ? "_conversionRequest" : "_calculationRequest";
-        if (converting) this._conversionRequest?.abort();
+        const slot = options.preview ? "_automationPreviewRequest" : converting ? "_conversionRequest" : "_calculationRequest";
+        if(options.preview)this._automationPreviewRequest?.abort();
+        else if (converting) this._conversionRequest?.abort();
         else if (!options.autoDetection) this.cancelBackendCalculation();
         const request = options.request ?? new AbortController();
         this[slot] = request;

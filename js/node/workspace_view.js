@@ -61,10 +61,14 @@ const tpl=id=>[
     '</tbody></table>',
     '<div class="rm-apply rm-scale-apply">',btn("autoResizeBtn","Resize base"),'<span data-value="candidate"></span></div></section>',
     '<section class="rm-panel" data-panel="automation" role="tabpanel" id="'+id+'-panel-automation" aria-labelledby="'+id+'-automation">',
-    '<div class="rm-auto-heading"><strong data-value="source"></strong>',btn("detectedInfo","Use image size"),'</div>',
-    '<div class="rm-rules" role="group" aria-label="Processing steps"><strong>Processing steps</strong><div class="rm-rule">',checkbox("autoFitCheckbox","1. Fit to preset"),'<span>Closest visible size that fits, including swapped orientations.</span></div>',
-    '<div class="rm-rule">',checkbox("autoResizeCheckbox","2. Apply scale"),btn("ruleScaleBtn"),'</div></div>',
-    '<div class="rm-apply">',btn("runStepsBtn","Run steps now"),'<span data-value="runHint"></span></div></section>',
+    '<div class="rm-automation-heading"><span class="rm-automation-info">ⓘ Adjusts the base resolution for incoming images, even during workflow execution.</span>',btn("runStepsBtn","Run now"),'</div>',
+    '<div class="rm-automation-flow">',
+    '<div class="rm-automation-row"><span aria-hidden="true">▧</span><div class="rm-automation-label">Input image <span data-value="source"></span></div><div class="rm-automation-number"><strong data-value="input-pair"></strong><small data-value="input-mp"></small></div></div>',
+    '<span class="rm-automation-arrow" aria-hidden="true">↓</span>',
+    '<div class="rm-automation-row" data-stage="fit"><label class="rm-automation-label"><input type="checkbox" data-control="autoFitCheckbox"><span>Fit to preset<small data-value="fit-name"></small></span></label><div class="rm-automation-number"><strong data-value="fit-pair"></strong><small data-value="fit-mp"></small></div></div>',
+    '<span class="rm-automation-arrow" aria-hidden="true">↓</span>',
+    '<div class="rm-automation-row" data-stage="scale"><div class="rm-automation-label"><label><input type="checkbox" data-control="autoResizeCheckbox"><span>Apply scale</span></label>',btn("ruleScaleBtn"),'</div><div class="rm-automation-final"><span aria-hidden="true">→</span><div class="rm-automation-number"><small>New base</small><strong data-value="final-pair"></strong><small data-value="final-mp"></small></div></div></div>',
+    '</div><div class="rm-automation-status"><span data-value="runHint"></span>',btn("detectedInfo","Use image size"),'</div></section>',
     '<footer class="rm-footer">',btn("workspaceStatusBtn","","aria-live=\"polite\""),'</footer>',
     '<section class="rm-manual" hidden><div class="rm-toolbar">',btn("backBtn","Back to editor"),btn("manualMenu","⋮"),btn("manualHelp","?"),'</div><label>Width <strong data-value="manualWidth"></strong>',range("widthSlider"),'</label><label>Height <strong data-value="manualHeight"></strong>',range("heightSlider"),'</label></section>'
 ].join("");
@@ -203,6 +207,8 @@ export function createWorkspaceView(controller,root){
             controller.selectFormatRatio(ratioFromGesture(r,"x",direction*(e.shiftKey?16:2)*extent/defaultPlot.w,extent,e.shiftKey));
         });
     }
+    let previewKey=null,previewResult=null,previewRequest=null;
+    function clearPreview(){previewRequest?.abort();previewRequest=null;previewKey=null;previewResult=null;}
     function render(){
         const p=controller.node.properties,state=controller.getFormatState(),compact=controller.isCompactWorkspace();
         const width=Number(controller.widthWidget?.value??p.valueX),height=Number(controller.heightWidget?.value??p.valueY);
@@ -241,12 +247,38 @@ export function createWorkspaceView(controller,root){
         set("runSummary",feedback.runSummary||"");
         show(values.get("runSummary"),!!feedback.runSummary);
         control("autoDetectToggle").title=status.source.onEnable?"Use current image on enable":controller.tooltips?.autoDetectToggle??"Follow Input Image";
-        set("source",feedback.source);
+        const raw=feedback.host.available?controller.detectedDimensions:null;
+        set("source",raw?"":feedback.source);
+        const visible=!manual&&!compact&&tab==="automation"&&!blocked();
+        const payload=visible&&raw?controller.buildCalculationPayload("auto_detect",raw):null;
+        const key=payload?JSON.stringify(payload):null;
+        if(key!==previewKey){
+            clearPreview();previewKey=key;
+            if(key){
+                const request=previewRequest=new AbortController();
+                controller.requestBackendCalculation("auto_detect",raw,{preview:true,silent:true,request}).then(result=>{
+                    if(request.signal.aborted||previewRequest!==request)return;
+                    previewResult=result?.automation_trace?result:null;
+                    previewRequest=null;controller.workspaceSurface?.requestDraw();
+                });
+            }
+        }
+        const pairText=(name,pair)=>{
+            set(name+"-pair",pair?pair.join(" × "):"—");
+            set(name+"-mp",pair?formatMP(pair[0]*pair[1]/1e6):"");
+        };
+        const trace=previewResult?.automation_trace;
+        pairText("input",raw?[raw.width,raw.height]:null);
+        pairText("fit",trace?.fit);
+        pairText("final",trace?.final);
+        set("fit-name",!p.autoFitOnChange?"Skipped":previewResult?.skipped?.includes("Detect")?"Input blocked":previewResult?.skipped?.includes("Fit")?"No compatible preset":trace?.preset_name?trace.preset_name+(trace.preset_flipped?" · swapped":""):previewRequest?"Calculating…":"—");
+        for(const [stage,on] of [["fit",p.autoFitOnChange],["scale",p.autoResizeOnChange]])root.querySelector("[data-stage="+stage+"]").dataset.enabled=String(on);
+        root.querySelector(".rm-automation-final").dataset.ready=String(Boolean(trace));
         set("presetNote",feedback.presetNote||"");
         show(values.get("presetNote"),!!feedback.presetNote);
         show(control("detectedInfo"),feedback.canUse);
         control("runStepsBtn").disabled=Boolean(feedback.runReason);
-        set("runHint",feedback.runReason||"Start from the original image size each time.");
+        set("runHint",feedback.runReason||(previewRequest?"Calculating preview…":!previewResult?"Preview unavailable":previewResult.skipped?.length?"Skipped: "+previewResult.skipped.join(", "):feedback.host.awaitingBound?"Preview · model grid pending":""));
         set("stepsBtn",feedback.steps);show(control("stepsBtn"),!!feedback.steps);
         const frozen=state.lockMode==="all",constrained=state.lockMode!=="none";
         const unlock=frozen?"Unfreeze":lockLabel(state.lockMode,state.lockMode);
@@ -275,7 +307,7 @@ export function createWorkspaceView(controller,root){
         set("widthValueArea",width);set("heightValueArea",height);
         set("ratio",ratioLabel(state.ratio));set("size",formatMP(state.actualMP));
         set("output",factorText.length>12?factorSummary(factor):factorText);
-        set("ruleScaleBtn",method+" · "+factorText+" · Edit scale");
+        set("ruleScaleBtn",p.autoResizeOnChange?(scaleMode==="manual"?"Factor · "+factorText:method):"Skipped");
         set("batchSizeValueArea",controller.batchSizeWidget?.value??p.batch_size??1);
         for(const [key,axis] of Object.entries(LOCK_BUTTONS)){
             const locked=state.lockMode===axis,button=control(key);
@@ -366,5 +398,5 @@ export function createWorkspaceView(controller,root){
         statusButton.dataset.warning=String(feedback.warning);
         show(statusButton.parentElement,!manual&&!!feedback.contextShort);
     }
-    return {render,cancelGesture:()=>finish(null)};
+    return {render,cancelGesture:()=>finish(null),clearPreview};
 }

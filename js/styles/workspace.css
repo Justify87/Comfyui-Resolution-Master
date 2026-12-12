@@ -181,10 +181,6 @@
 [data-resolution-master-workspace] .rm-scale-controls button.rm-scale-number {background:transparent;border-color:transparent;text-align:right;box-shadow:none;}
 [data-resolution-master-workspace] .rm-scale-apply {font-size:.9em;}
 [data-resolution-master-workspace] .rm-auto-heading {justify-content:space-between;}
-[data-resolution-master-workspace] .rm-rules {display:grid;gap:var(--rm-gap);border-top:1px solid var(--rm-border);padding-top:var(--rm-gap);}
-[data-resolution-master-workspace] .rm-rule {display:grid;gap:var(--rm-small-gap);padding-left:4px;}
-[data-resolution-master-workspace] .rm-rule>span,[data-resolution-master-workspace] .rm-rule>button {margin-left:19px;color:var(--rm-muted);}
-[data-resolution-master-workspace] .rm-rule+.rm-rule {border-top:1px solid var(--rm-border);padding-top:var(--rm-gap);}
 [data-resolution-master-workspace] [data-control="runStepsBtn"] {font-weight:600;}
 [data-resolution-master-workspace] .rm-footer {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--rm-gap);border-top:1px solid var(--rm-border);padding-top:var(--rm-gap);}
 [data-resolution-master-workspace] .rm-footer button[data-warning="true"] {border-color:var(--rm-warning);}
@@ -205,3 +201,23 @@
 [data-resolution-master-workspace] .rm-metric-action[aria-pressed=true] {box-shadow:none;}
 
 [data-resolution-master-workspace] .rm-base {display:flex;flex-direction:column;gap:var(--rm-small-gap);min-width:0;}
+
+[data-resolution-master-workspace] .rm-automation-heading {display:flex;align-items:center;gap:var(--rm-gap);}
+[data-resolution-master-workspace] .rm-automation-info {flex:1;min-width:0;color:var(--rm-muted);font-size:.9em;}
+[data-resolution-master-workspace] .rm-automation-flow {display:grid;gap:2px;}
+[data-resolution-master-workspace] .rm-automation-row {display:flex;align-items:center;gap:var(--rm-small-gap);min-width:0;}
+[data-resolution-master-workspace] .rm-automation-row>span {width:13px;text-align:center;color:var(--rm-muted);}
+[data-resolution-master-workspace] .rm-automation-label {flex:1;min-width:0;display:flex;align-items:center;gap:var(--rm-small-gap);}
+[data-resolution-master-workspace] .rm-automation-label label {display:flex;align-items:center;gap:var(--rm-small-gap);}
+[data-resolution-master-workspace] .rm-automation-label input {width:13px;height:13px;margin:0;flex:none;}
+[data-resolution-master-workspace] .rm-automation-label small,[data-resolution-master-workspace] .rm-automation-label [data-value="source"] {display:block;color:var(--rm-muted);font-size:.85em;overflow-wrap:anywhere;}
+[data-resolution-master-workspace] [data-stage="scale"] .rm-automation-label {align-items:flex-start;flex-direction:column;gap:0;}
+[data-resolution-master-workspace] [data-control="ruleScaleBtn"] {background:transparent;border-color:transparent;box-shadow:none;padding:0 0 0 17px;min-height:0;color:var(--rm-muted);font-size:.85em;text-align:left;}
+[data-resolution-master-workspace] .rm-automation-number {display:flex;flex-direction:column;align-items:flex-end;gap:0;font-variant-numeric:tabular-nums;}
+[data-resolution-master-workspace] .rm-automation-number small {font-size:.85em;color:var(--rm-muted);}
+[data-resolution-master-workspace] .rm-automation-arrow {width:13px;text-align:center;color:var(--rm-muted);line-height:1;}
+[data-resolution-master-workspace] [data-stage="fit"][data-enabled="true"] .rm-automation-number strong,[data-resolution-master-workspace] .rm-automation-final[data-ready="true"] strong {color:var(--rm-result,var(--rm-text));}
+[data-resolution-master-workspace] .rm-automation-final {display:flex;align-items:center;gap:4px;}
+[data-resolution-master-workspace] .rm-automation-final .rm-automation-number {border:1px solid var(--rm-border);border-radius:var(--rm-radius);padding:3px 6px;}
+[data-resolution-master-workspace] .rm-automation-final>span {color:var(--rm-muted);}
+[data-resolution-master-workspace] .rm-automation-status {display:flex;align-items:center;justify-content:space-between;gap:var(--rm-small-gap);font-size:.85em;color:var(--rm-muted);}

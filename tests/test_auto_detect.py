@@ -72,3 +72,17 @@ def test_matching_prefers_area_and_native_orientation_and_excludes_invalid_entri
     result = calculate_automation("auto_fit",[900,1150],8,presets=presets[:1])
     assert (result["width"],result["height"]) == (896,1152)
     assert result["selected_preset_identity"] is None
+
+
+def test_automation_trace_chooses_nearest_preset_above_or_below_input():
+    presets = [{"group":"Video","name":"HD","width":1280,"height":720},
+               {"group":"Video","name":"Full HD","width":1920,"height":1080}]
+    for source in ((1904,1072),(1936,1088)):
+        result = calculate_automation("auto_detect", list(source), 8, detected=source,
+                                      fit=True, resize=True, presets=presets,
+                                      rescale_mode="manual", upscale_value=2)
+        trace = result["automation_trace"]
+        assert trace["preset_name"] == "Full HD"
+        assert trace["fit"] == [1920,1080]
+        assert trace["final"] == [3840,2160]
+        assert trace["final"] == [result["width"],result["height"]]
