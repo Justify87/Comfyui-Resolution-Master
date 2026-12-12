@@ -31,9 +31,9 @@ const tpl=id=>[
     ...handles.map(([key,axis,side])=>'<div data-handle="'+key+'" tabindex="0" role="slider" aria-label="Adjust aspect ratio, '+side+' handle" aria-valuemin="0.03125" aria-valuemax="32"></div>'),
     '<div class="rm-center"><div class="rm-center-row"><button type="button" class="rm-ratio-label" data-control="ratioBtn" data-value="ratio"></button>',btn("swapBtn",icon("swap"),'class="rm-metric-action"'),btn("aspectLockBtn",icon("unlock"),'class="rm-metric-action"'),'</div>',
     '<div class="rm-center-row rm-mp-summary">',icon("size"),'<strong class="rm-value" data-value="size" title="Actual megapixels"></strong>',btn("megapixelLockBtn",icon("unlock"),'class="rm-metric-action"'),'</div></div>',
-    measure("width","Width","widthValueArea"),measure("height","Height","heightValueArea"),measure("output","Scale","scaleShortcut"),measure("batch","Batch","batchSizeValueArea"),'</div></div></div>',
-    '<section class="rm-formats"><div class="rm-format-heading"><strong>Aspect ratio</strong>',btn("format_1:1","1:1"),btn("formatCustomBtn","Custom"),'<span data-value="orientation"></span></div>',
-    ...FORMAT_GROUPS.map(group=>'<div class="rm-format-row" aria-label="'+group.label+'"><span class="rm-orientation '+group.label.toLowerCase()+'" title="'+group.label+'"></span>'+group.ratios.map(r=>btn("format_"+r,r)).join("")+'</div>'),'</section>',
+    measure("width","Width","widthValueArea"),measure("height","Height","heightValueArea"),measure("output","Scale","scaleShortcut"),measure("batch","Batch","batchSizeValueArea"),'</div></div><div class="rm-run-summary" data-value="runSummary" aria-live="polite" hidden></div><div class="rm-context">',btn("clearLockBtn"),btn("stepsBtn"),'</div></div>',
+    '<section class="rm-formats"><div class="rm-format-heading"><strong>Aspect ratio</strong>',btn("format_1:1","1:1"),btn("formatCustomBtn","Custom"),'</div>',
+    ...FORMAT_GROUPS.map(group=>'<div class="rm-format-group" role="group" aria-label="'+group.label+'"><span class="rm-format-label">'+group.label+'</span><div class="rm-format-row">'+group.ratios.map(r=>btn("format_"+r,r)).join("")+'</div></div>'),'</section>',
     '<div class="rm-tabs" role="tablist" aria-label="Workspace sections">',...TABS.map(tab=>btn("tab_"+tab,TAB_LABELS[tab],'role="tab" id="'+id+'-'+tab+'" aria-controls="'+id+'-panel-'+tab+'"')),'</div>',
     '<section class="rm-panel" data-panel="resolution" id="'+id+'-panel-resolution" aria-labelledby="'+id+'-resolution">',
     '<div class="rm-size-row"><label class="rm-field">Size preset',btn("presetDropdown","",'class="rm-select"'),'</label>',
@@ -52,10 +52,10 @@ const tpl=id=>[
     '<div class="rm-apply">',btn("autoResizeBtn","Apply to base"),'<span data-value="candidate"></span></div></section>',
     '<section class="rm-panel" data-panel="automation" role="tabpanel" id="'+id+'-panel-automation" aria-labelledby="'+id+'-automation">',
     '<div class="rm-auto-heading"><strong data-value="source"></strong>',btn("detectedInfo","Use image size"),'</div>',
-    '<div class="rm-rule">',checkbox("autoFitCheckbox","1. Fit to preset"),'<span>Closest visible size that fits, including swapped orientations.</span></div>',
-    '<div class="rm-rule">',checkbox("autoResizeCheckbox","2. Apply scale"),btn("ruleScaleBtn"),'</div>',
+    '<div class="rm-rules" role="group" aria-label="Processing steps"><strong>Processing steps</strong><div class="rm-rule">',checkbox("autoFitCheckbox","1. Fit to preset"),'<span>Closest visible size that fits, including swapped orientations.</span></div>',
+    '<div class="rm-rule">',checkbox("autoResizeCheckbox","2. Apply scale"),btn("ruleScaleBtn"),'</div></div>',
     '<div class="rm-apply">',btn("runStepsBtn","Run steps now"),'<span data-value="runHint"></span></div></section>',
-    '<footer class="rm-footer">',btn("stepsBtn"),btn("clearLockBtn"),btn("workspaceStatusBtn","","aria-live=\"polite\""),'</footer>',
+    '<footer class="rm-footer">',btn("workspaceStatusBtn","","aria-live=\"polite\""),'</footer>',
     '<section class="rm-manual" hidden><div class="rm-toolbar">',btn("backBtn","Back to editor"),btn("manualMenu","⋮"),btn("manualHelp","?"),'</div><label>Width <strong data-value="manualWidth"></strong>',range("widthSlider"),'</label><label>Height <strong data-value="manualHeight"></strong>',range("heightSlider"),'</label></section>'
 ].join("");
 
@@ -210,6 +210,8 @@ export function createWorkspaceView(controller,root){
         setGlyph(control("compactToggleBtn"),compact?"expandWorkspace":"compactWorkspace",{size:15,workspace:true});control("compactToggleBtn").setAttribute("aria-label",compact?"Expand workspace":"Compact workspace");control("compactToggleBtn").setAttribute("aria-expanded",String(!compact));
         const feedback=workspaceFeedback(controller,width,height,state);
         const status=feedback.host;
+        set("runSummary",feedback.runSummary||"");
+        show(values.get("runSummary"),!!feedback.runSummary);
         control("autoDetectToggle").title=status.source.onEnable?"Use current image on enable":controller.tooltips?.autoDetectToggle??"Follow image";
         set("source",feedback.source);
         show(control("detectedInfo"),feedback.canUse);
@@ -254,7 +256,6 @@ export function createWorkspaceView(controller,root){
             button.setAttribute("aria-label",button.title);
             button.setAttribute("aria-description",frozen?"Replaces Freeze size":locked?"Release this constraint":controller.tooltips?.[key]??"");
         }
-        set("orientation",state.ratio>1?"Landscape":state.ratio<1?"Portrait":"Square");
         const plot=plotSize();
         const sizes=Object.fromEntries(Object.entries(measures).map(([key,el])=>[key,{w:el.offsetWidth,h:el.offsetHeight}]));
         const layout=workspaceLayout(plot,state.ratio,sizes),f=layout.frame;
@@ -327,11 +328,12 @@ export function createWorkspaceView(controller,root){
         }
         if(swapBlocked)feedback.details+="\n"+control("swapBtn").title;
         controller.workspaceFeedback=feedback;
-        set("workspaceStatusBtn",feedback.short+"  ›");
+        set("workspaceStatusBtn",feedback.contextShort+"  ›");
         const statusButton=control("workspaceStatusBtn");
         statusButton.title=feedback.details;
         statusButton.setAttribute("aria-label","Workspace status details: "+feedback.short);
         statusButton.dataset.warning=String(feedback.warning);
+        show(statusButton.parentElement,!manual&&!!feedback.contextShort);
     }
     return {render,cancelGesture:()=>finish(null)};
 }

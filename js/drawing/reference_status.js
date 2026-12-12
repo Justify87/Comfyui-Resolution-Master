@@ -109,5 +109,8 @@ export function workspaceFeedback(controller,width,height,state){
         source.executionOnly&&"Only the workflow can read the raw image. Its output can differ from this preview.",
         ...latent.details
     ].filter(Boolean))].join("\n");
-    return {host,steps,short,source:sourceLabel,canUse,runReason,details,warning:!!(failures.length||host.needsNormalization)};
+    return {host,steps,short,source:sourceLabel,canUse,runReason,details,
+        runSummary:differs?"Base "+width+" × "+height+" → "+runSize:"",
+        contextShort:failures[0]||(context===runSize?host.label:context),
+        warning:!!(failures.length||host.needsNormalization)};
 }
