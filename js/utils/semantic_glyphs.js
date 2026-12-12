@@ -3,6 +3,8 @@
 // Vector exceptions retain optical/semantic detail where text candidates fall short.
 const TEXT = Object.freeze({
     "swap": "⇄",
+    "expandWorkspace": "⌄",
+    "compactWorkspace": "⌃",
     "add": "+",
     "import": "↓",
     "export": "↑",
@@ -20,7 +22,7 @@ const VECTOR = Object.freeze({
     "output": "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14 3H21V10 M21 3L13 11 M10 21H3V14 M3 21L11 13\"/></svg>",
     "batch": "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3L22 8L12 13L2 8Z M2 12L12 17L22 12 M2 16L12 21L22 16\"/></svg>",
     "lock": "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 10V7A5 5 0 0 1 17 7V10 M5 10H19V22H5Z M12 14V18\"/></svg>",
-    "unlock": "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 10V7A5 5 0 0 1 17 7 M5 10H19V22H5Z M12 14V18\"/></svg>",
+    "unlock": "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M7 10V6A5 5 0 0 1 17 6V7 M5 10H19V22H5Z M12 14V18\"/></svg>",
     "bolt": "<svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M14 2L4 14H11L10 22L20 10H13Z\"/></svg>",
     "custom": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.638 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v3.417\"/><path d=\"M14.62 18.8A2.25 2.25 0 1 1 18 15.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 0 0 1-1.507 0z\"/></svg>",
     "delete": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z\"/></svg>",

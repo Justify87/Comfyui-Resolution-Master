@@ -26,7 +26,7 @@ const scaling=[["upscaleRadio","Factor","Scale factor","scaleSlider","scaleValue
 const defaultPlot={x:0,y:0,w:340,h:210};
 const tpl=id=>[
     '<div class="rm-upper"><div class="rm-toolbar">',
-    btn("compactToggleBtn"),btn("autoDetectToggle","Follow image"),btn("headerLatValueArea"),btn("menuBtn","⋮"),'</div>',
+    btn("compactToggleBtn"),btn("autoDetectToggle",'<span class="rm-toggle-track" aria-hidden="true"></span><span>Follow image</span>'),btn("headerLatValueArea"),btn("menuBtn","⋮"),'</div>',
     '<div class="rm-plot" title="Drag handles; hold Shift to snap to a preset. Arrow keys also adjust a focused handle."><div class="rm-frame" role="group" aria-label="Aspect ratio editor"><div data-frame aria-hidden="true"></div>',
     ...handles.map(([key,axis,side])=>'<div data-handle="'+key+'" tabindex="0" role="slider" aria-label="Adjust aspect ratio, '+side+' handle" aria-valuemin="0.03125" aria-valuemax="32"></div>'),
     '<div class="rm-center"><div class="rm-center-row"><button type="button" class="rm-ratio-label" data-control="ratioBtn" data-value="ratio"></button>',btn("swapBtn",icon("swap"),'class="rm-metric-action"'),btn("aspectLockBtn",icon("unlock"),'class="rm-metric-action"'),'</div>',
@@ -207,7 +207,7 @@ export function createWorkspaceView(controller,root){
                 }else{el.min=p[min];el.max=p[max];el.step=p[step];el.value=p[value];}
             }
         }
-        set("compactToggleBtn",compact?"Expand":"Compact");control("compactToggleBtn").setAttribute("aria-label",compact?"Expand workspace":"Compact workspace");control("compactToggleBtn").setAttribute("aria-expanded",String(!compact));
+        setGlyph(control("compactToggleBtn"),compact?"expandWorkspace":"compactWorkspace",{size:15,workspace:true});control("compactToggleBtn").setAttribute("aria-label",compact?"Expand workspace":"Compact workspace");control("compactToggleBtn").setAttribute("aria-expanded",String(!compact));
         const feedback=workspaceFeedback(controller,width,height,state);
         const status=feedback.host;
         control("autoDetectToggle").title=status.source.onEnable?"Use current image on enable":controller.tooltips?.autoDetectToggle??"Follow image";
@@ -247,8 +247,9 @@ export function createWorkspaceView(controller,root){
         set("batchSizeValueArea",controller.batchSizeWidget?.value??p.batch_size??1);
         for(const [key,axis] of Object.entries(LOCK_BUTTONS)){
             const locked=state.lockMode===axis,button=control(key);
-            setGlyph(button,locked?"lock":"unlock",{size:15,workspace:true});
+            setGlyph(button,locked||frozen?"lock":"unlock",{size:15,workspace:true});
             pressed(key,locked);
+            button.dataset.frozen=String(frozen);
             button.title=lockLabel(state.lockMode,axis);
             button.setAttribute("aria-label",button.title);
             button.setAttribute("aria-description",frozen?"Replaces Freeze size":locked?"Release this constraint":controller.tooltips?.[key]??"");
